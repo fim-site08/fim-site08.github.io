@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIM · Site-08</title>
+<meta name="description" content="Forces d'Intervention Mobiles du Site-08 : divisions, recrutement et annonces.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
+<link rel="icon" href="favicon.png">
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a href="#accueil" class="brand"><img class="logo" src="logos/fim.png" alt="" width="38" height="38"><span>FIM · Site<em>-08</em></span></a>
+    <nav id="nav" aria-label="Navigation">
+      <a href="#accueil" data-r="accueil">Accueil</a>
+      <a href="#divisions" data-r="divisions">Divisions</a>
+      <a href="#recrutement" data-r="recrutement">Recrutement</a>
+      <a href="#equipe" data-r="equipe">Effectifs</a>
+      <span class="nav-sep priv" aria-hidden="true"></span>
+      <a href="#formulaires" data-r="formulaires" class="priv">Formulaires<span class="badge" id="repBadge" hidden></span></a>
+      <a href="#historique" data-r="historique" class="priv">Historique</a>
+    </nav>
+    <div class="who" id="who"><a class="btn sm light" href="#connexion">Espace FIM</a></div>
+  </div>
+</header>
+
+<div class="banner" id="banner" hidden><div id="bannerTxt"></div></div>
+
+<main>
+<!-- ============ ACCUEIL ============ -->
+<section class="view" id="v-accueil">
+  <div class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-txt">
+        <p class="kicker">Fondation SCP · Site-08</p>
+        <h1>Forces d'Intervention<br><em>Mobiles</em></h1>
+        <p class="lead">Quand le confinement cède, quand une menace frappe à la porte ou quand la Fondation doit se regarder en face, ce sont elles qu'on envoie. Quatre divisions, un seul commandement.</p>
+        <div class="row"><a class="btn p" href="#divisions">Découvrir les divisions</a><a class="btn light" href="#recrutement">Rejoindre la FIM</a></div>
+      </div>
+      <div class="hero-grid" id="heroGrid"></div>
+    </div>
+  </div>
+
+  <div class="strip"><div class="wrap" id="recStrip"></div></div>
+  <div class="formsbar" id="homeForms" hidden></div>
+
+  <div class="sec"><div class="wrap split">
+    <div>
+      <h2>Annonces</h2>
+      <p class="sub">Communications du commandement et des divisions.</p>
+    </div>
+    <div>
+      <div id="annonces"><div class="empty">Chargement…</div></div>
+      <form id="annForm" class="panel mt" hidden>
+        <h3 class="h-sm">Publier une annonce</h3>
+        <label class="f" for="aTitre">Titre</label><input type="text" id="aTitre" required maxlength="80">
+        <label class="f" for="aDiv">Émetteur</label><select id="aDiv"></select>
+        <label class="f" for="aTxt">Texte</label><textarea id="aTxt" required maxlength="1500"></textarea>
+        <div class="row mt"><button class="btn p" type="submit">Publier</button></div>
+      </form>
+    </div>
+  </div></div>
+
+  <div class="sec alt"><div class="wrap">
+    <h2>Organisation</h2>
+    <p class="sub">Toutes les divisions répondent au Haut Commandement de la FIM. L'IGFIM, elle, veille sur toutes les autres.</p>
+    <div class="org">
+      <div class="org-top"><b>Haut Commandement FIM</b><span>Direction des opérations du Site-08</span></div>
+      <div class="org-row" id="orgRow"></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ DIVISIONS ============ -->
+<section class="view" id="v-divisions">
+  <div class="pagehead"><div class="wrap">
+    <h1>Les divisions</h1>
+    <p class="lead">Chaque division a sa mission, son terrain et ses exigences. Choisis celle qui te ressemble.</p>
+  </div></div>
+  <div class="wrap jump" id="divJump"></div>
+  <div id="divList"></div>
+</section>
+
+<!-- ============ RECRUTEMENT ============ -->
+<section class="view" id="v-recrutement">
+  <div class="pagehead"><div class="wrap">
+    <h1>Recrutement</h1>
+    <p class="lead">Les recrutements se font division par division. Voici où en est chacune.</p>
+  </div></div>
+  <div class="sec"><div class="wrap">
+    <div class="recgrid" id="recGrid"></div>
+  </div></div>
+  <div class="sec alt" id="pubFormsSec" hidden><div class="wrap split">
+    <div><h2>Formulaires</h2><p class="sub">Les formulaires actuellement ouverts.</p></div>
+    <div id="pubForms"></div>
+  </div></div>
+  <div class="sec"><div class="wrap cols2">
+    <div>
+      <h2 class="h-md">Conditions générales</h2>
+      <div id="rCond" class="prose"></div>
+    </div>
+    <div>
+      <h2 class="h-md">Comment ça se passe</h2>
+      <ol class="steps">
+        <li>Tu postules auprès de la division qui t'intéresse, pendant qu'elle recrute.</li>
+        <li>Si ta candidature est retenue, la division te contacte sur Discord.</li>
+        <li>Tu passes la formation propre à la division.</li>
+        <li>En cas de réussite, tu rejoins officiellement la FIM du Site-08.</li>
+      </ol>
+    </div>
+  </div></div>
+  <div class="sec alt" id="rAdmin" hidden><div class="wrap">
+    <h2 class="h-md">Gérer le recrutement</h2>
+    <p class="sub">Pour chaque division : ouvert ou fermé, lien du bouton « Postuler » (un formulaire du site ou un lien externe) et un court message.</p>
+    <form id="rForm" class="panel">
+      <div id="rRows"></div>
+      <label class="f" for="rCondIn">Conditions générales (une par ligne)</label><textarea id="rCondIn" maxlength="1200" style="min-height:110px"></textarea>
+      <div class="row mt"><button class="btn p" type="submit">Enregistrer</button><span class="note" id="rSaved"></span></div>
+    </form>
+  </div></div>
+</section>
+
+<!-- ============ ÉQUIPE ============ -->
+<section class="view" id="v-equipe">
+  <div class="pagehead"><div class="wrap">
+    <h1>Effectifs</h1>
+    <p class="lead">La direction de la FIM, l'IGFIM, les colonels des divisions et les membres des unités.</p>
+  </div></div>
+  <div class="sec"><div class="wrap">
+    <div id="team"><div class="empty">Chargement…</div></div>
+    <div id="teamAdmin" hidden>
+      <h2 class="h-md mt2">Gérer l'équipe</h2>
+      <p class="sub">Ajoute un membre avec son ID Discord, son poste et son grade. Le Directeur général, son adjoint et le Secrétaire général gèrent le site ; l'IGFIM et les colonels voient les formulaires et l'historique ; les membres d'unité apparaissent dans les effectifs. Un « Admin du site » gère tout.</p>
+      <form id="teamForm" class="panel tform">
+        <div><label class="f" for="tId">ID Discord</label><input type="text" id="tId" required inputmode="numeric" pattern="[0-9]{15,21}" maxlength="21" placeholder="123456789012345678"></div>
+        <div><label class="f" for="tNom">Nom (RP)</label><input type="text" id="tNom" required maxlength="40"></div>
+        <div><label class="f" for="tPoste">Poste</label><select id="tPoste"></select></div>
+        <div><label class="f">Grade / unité</label><div class="fx" id="tChamps"></div></div>
+        <div class="row"><button class="btn p" type="submit">Ajouter</button></div>
+      </form>
+      <p class="msg" id="teamMsg"></p>
+      <div class="panel flush mt"><div class="scroll"><table class="tbl stack" id="mTable"></table></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ CONNEXION ============ -->
+<section class="view" id="v-connexion">
+  <div class="pagehead"><div class="wrap">
+    <h1>Espace FIM</h1>
+    <p class="lead">Réservé au commandement et aux cadres des divisions. Les candidats n'ont pas besoin de se connecter. Voici ce que fait la connexion Discord.</p>
+  </div></div>
+  <div class="sec"><div class="wrap">
+    <ol class="privlist">
+      <li><h3>Pourquoi Discord ?</h3><p>Uniquement pour savoir qui tu es. Aucun compte ni mot de passe à créer : tu te connectes sur le site officiel de Discord.</p></li>
+      <li><h3>Ce que Discord transmet</h3><p>Ton <b>identifiant</b>, ton <b>pseudo</b>, ta <b>photo de profil</b> et l'<b>adresse e-mail</b> du compte (le système l'exige). Rien d'autre.</p></li>
+      <li><h3>Ce qu'on en fait</h3><p>L'identifiant sert à savoir si tu fais partie du commandement et de quelle division. L'e-mail n'est <b>jamais affiché, utilisé ni partagé</b>.</p></li>
+      <li><h3>Ce qu'on ne voit jamais</h3><p>Ton mot de passe, tes messages, tes serveurs, tes amis. Le site ne peut <b>rien faire à ta place</b> sur Discord.</p></li>
+      <li><h3>Pas de pub, pas de traçage</h3><p>Aucune publicité, aucun traceur. Seule ta session est gardée dans ton navigateur.</p></li>
+      <li><h3>Tu gardes la main</h3><p>Discord › Paramètres › <b>Applications autorisées</b> › Retirer. Le bouton « Déconnexion » te déconnecte du site.</p></li>
+    </ol>
+    <div class="panel login-box">
+      <label class="chk"><input type="checkbox" id="okPriv"> J'ai lu et compris comment mes informations sont utilisées.</label>
+      <button class="btn discord" type="button" id="discordBtn" disabled><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18a19.7 19.7 0 0 0 6 3l1.3-2.1-2-1 .5-.4a14 14 0 0 0 12.2 0l.5.4-2 1 1.3 2.1a19.6 19.6 0 0 0 6-3c.5-5.1-.8-9.6-3.6-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Se connecter avec Discord</button>
+      <p class="msg" id="authMsg"></p>
+    </div>
+  </div></div>
+</section>
+
+<section class="view" id="v-attente">
+  <div class="sec"><div class="wrap narrow">
+    <h1 class="h-lg">Accès réservé</h1>
+    <p class="lead">Tu es bien connecté avec Discord, mais ton compte ne fait pas partie du commandement FIM du Site-08.</p>
+    <p>Si tu es cadre d'une division, envoie ton <b>ID Discord</b> au Haut Commandement :</p>
+    <div class="idbox"><code id="myId">…</code><button class="btn sm" type="button" id="copyId">Copier</button></div>
+    <div class="row mt"><button class="btn ghost" type="button" id="logout2">Se déconnecter</button></div>
+  </div></div>
+</section>
+
+<!-- ============ FORMULAIRE PUBLIC ============ -->
+<section class="view" id="v-form">
+  <div class="pagehead"><div class="wrap narrow">
+    <h1 id="pfTitre">Formulaire</h1>
+    <p class="lead" id="pfDesc"></p>
+  </div></div>
+  <div class="sec"><div class="wrap narrow" id="pfBody"><div class="empty">Chargement…</div></div></div>
+</section>
+
+<!-- ============ FORMULAIRES (privé) ============ -->
+<section class="view" id="v-formulaires">
+  <div class="pagehead"><div class="wrap">
+    <h1>Formulaires</h1>
+    <p class="lead">Crée des formulaires (candidatures par division, signalements…), partage leur lien et traite les réponses.</p>
+  </div></div>
+  <div class="sec"><div class="wrap app">
+    <aside>
+      <button class="btn p" type="button" id="fNew" hidden>Nouveau formulaire</button>
+      <div class="list mt" id="fList"><div class="empty">Chargement…</div></div>
+    </aside>
+    <div class="panel detail" id="fMain"><div class="empty">Choisis un formulaire pour voir ses réponses.</div></div>
+  </div></div>
+</section>
+
+<!-- ============ HISTORIQUE (privé) ============ -->
+<section class="view" id="v-historique">
+  <div class="pagehead"><div class="wrap">
+    <h1>Historique</h1>
+    <p class="lead">Toutes les actions du commandement, de la plus récente à la plus ancienne.</p>
+  </div></div>
+  <div class="sec"><div class="wrap">
+    <input type="search" id="hq" placeholder="Filtrer" aria-label="Filtrer l'historique" style="max-width:380px">
+    <div class="panel flush mt"><ul class="log" id="log"><li class="empty">Chargement…</li></ul></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap foot-in">
+  <span class="foot-l"><img src="logos/fim.png" alt="" width="32" height="32"><span>Forces d'Intervention Mobiles · Site-08</span></span>
+  <em>Sécuriser. Contenir. Protéger.</em>
+</div></footer>
+
+<div class="ov" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
+  <h3 id="mT"></h3><p id="mP"></p><div id="mX"></div>
+  <div class="row mt"><button class="btn ghost" id="mNo" type="button">Annuler</button><button class="btn no" id="mYes" type="button">Confirmer</button></div>
+</div></div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script type="module" src="app.js?v=3"></script>
+</body>
+</html>
