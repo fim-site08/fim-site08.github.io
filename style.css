@@ -44,6 +44,7 @@ nav a:hover{color:var(--ink)}
 nav a[aria-current=page]{color:#0b0c0e;background:var(--ink)}
 .priv{display:none!important}
 body.auth .priv{display:inline-block!important}
+body.guest #nav,body.guest #who{display:none!important}
 .nav-sep{width:1px;height:20px;background:var(--line2);margin:0 8px;flex:none}
 .who{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
 .who-av{width:30px;height:30px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;background:var(--green);color:#fff;font-weight:700;font-size:13px;flex:none}

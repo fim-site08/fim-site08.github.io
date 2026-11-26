@@ -56,9 +56,9 @@ const titre = m => { const g = grp(m.poste); if (!g) return m.rang;
 function champsPoste(k, m = {}, id = "") {
   const g = grp(k), a = id ? ` data-id="${esc(id)}"` : "";
   let h = "";
-  if (g?.rangs) h += `<select class="fx-rang"${a} aria-label="Grade">${g.rangs.map(([ab, n]) => `<option value="${esc(n)}" ${m.rang === n ? "selected" : ""}>${esc(ab)} · ${esc(n)}</option>`).join("")}</select>`;
+  if (g?.rangs) h += `<select class="fx-rang"${a} aria-label="Grade">${g.rangs.filter(([, n]) => rangOk(k, n) || m.rang === n).map(([ab, n]) => `<option value="${esc(n)}" ${m.rang === n ? "selected" : ""}>${esc(ab)} · ${esc(n)}</option>`).join("")}</select>`;
   else if (g?.libre) h += `<input type="text" class="fx-rang"${a} maxlength="40" value="${esc(m.rang ?? g.libre)}" placeholder="${esc(g.libre)}" aria-label="Grade">`;
-  if (g?.unite) h += `<select class="fx-unite"${a} aria-label="Unité">${UNITES.map(([u, n]) => `<option value="${u}" ${m.unite === u ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
+  if (g?.unite) h += `<select class="fx-unite"${a} aria-label="Unité">${UNITES.filter(([u]) => uniteOk(u) || m.unite === u).map(([u, n]) => `<option value="${u}" ${m.unite === u ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
   return h;
 }
 const divOf = id => DIV.find(d => d.id === id);
@@ -92,16 +92,37 @@ let M = [], E = [], A = [], J = [], R = null, Fm = [], Rp = [], fmLoaded = false
 const isF = () => !!prof && prof.poste !== "membre";
 const isSA = () => !!prof?.admin;
 const isA = () => isSA() || ["dg","dga","sg"].includes(prof?.poste);
-const canTouch = m => isSA() || (isA() && !m.admin);
+// Chefs d'équipe : un colonel gère les membres de son unité, la Direction IGFIM gère l'IGFIM (grades en dessous du sien)
+const isCol = () => prof?.poste === "colonel" && !!prof.unite;
+const isDirIG = () => prof?.poste === "igfim_dir";
+const isGest = () => isA() || isCol() || isDirIG();
+const rangSous = (k, nom) => k !== "igfim_dir" || grp(k).rangs.findIndex(r => r[1] === nom) > rangIdx(prof);
+// ce que je peux attribuer : poste, grade, unité
+const posteOk = k => isA() || (isCol() && k === "membre") || (isDirIG() && ["cerbere","sphinx"].includes(k)) || (isDirIG() && k === "igfim_dir" && rangIdx(prof) < 2);
+const rangOk = (k, nom) => isA() || rangSous(k, nom);
+const uniteOk = u => isA() || !isCol() || u === prof.unite;
+const canTouch = m => isSA() || (!m.admin && m.discord_id !== myId && (isA()
+  || (isCol() && m.poste === "membre" && m.unite === prof.unite)
+  || (isDirIG() && (["cerbere","sphinx"].includes(m.poste) || (m.poste === "igfim_dir" && rangIdx(m) > rangIdx(prof))))));
+// formulaires : DG/DGA/SG tout ; colonel ceux de son unité ; Direction IGFIM ceux de l'IGFIM
+const divsForm = () => isA() ? ["", ...DIV.map(d => d.id)] : isCol() ? [prof.unite] : isDirIG() ? ["igfim"] : [];
+const canForm = f => divsForm().includes(f?.division ?? "");
 
 /* ---------- Navigation ---------- */
+let ready = false;
 function route() {
   let r = location.hash.slice(1) || "accueil";
+  // Connexion Discord obligatoire pour tout le site
+  document.body.classList.toggle("guest", !me);
+  if (!ready) return;
+  if (!me) { if (r !== "connexion" && r !== "attente") sessionStorage.setItem("fimNext", r); show("connexion"); return; }
+  const next = sessionStorage.getItem("fimNext");
+  if (next) { sessionStorage.removeItem("fimNext"); if (next !== r) { location.hash = next; return; } }
   if (r.startsWith("form-")) { curForm = r.slice(5); show("form"); renderPublicForm(); return; }
   if (r.startsWith("div-")) { show("divisions"); const el = $(r); if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 30); return; }
   if (!["accueil","divisions","recrutement","equipe","connexion","attente",...PRIV].includes(r)) r = "accueil";
   if (PRIV.includes(r) && !isF()) r = me ? "attente" : "connexion";
-  if (r === "connexion" && me) r = isF() ? "formulaires" : "attente";
+  if (r === "connexion" && me) r = isF() ? "formulaires" : "accueil";
   if (r === "attente" && !me) r = "connexion";
   show(r);
 }
@@ -156,11 +177,14 @@ async function setUser(u) {
   renderWho(); renderRecru(); renderAnn();
   if (isF()) await Promise.all([loaders.membres(), loaders.journal(), loaders.formulaires(), loaders.reponses()]);
   else { M = []; J = []; Rp = []; fSel = null; fEdit = null; if (sb) loaders.formulaires(); }
-  renderTeam(); route();
+  if (me) { loaders.site(); loaders.annonces(); loaders.equipe(); }
+  renderTeam(); ready = true; route();
 }
 function renderWho() {
   document.body.classList.toggle("auth", isF());
-  $("rAdmin").hidden = !isA(); $("annForm").hidden = !isA(); $("teamAdmin").hidden = !isA(); $("fNew").hidden = !isA();
+  $("rAdmin").hidden = !isA(); $("annForm").hidden = !isA(); $("teamAdmin").hidden = !isGest(); $("fNew").hidden = !divsForm().length;
+  const pk = POSTES.filter(([k]) => posteOk(k)); $("tPoste").innerHTML = pk.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("");
+  if (pk.length) $("tChamps").innerHTML = champsPoste(pk[0][0], defauts(pk[0][0]));
   if (!me) { $("who").innerHTML = `<a class="btn sm light" href="#connexion">Espace FIM</a>`; return; }
   const name = prof?.nom || me.user_metadata?.full_name || "Connecté";
   $("who").innerHTML = `${avatarHTML(me.user_metadata?.avatar_url, name, "who-av")}<span>${esc(name)}${prof ? " · " + esc(titre(prof)) : ""}</span><button class="btn sm light" type="button" id="logout">Déconnexion</button>`;
@@ -256,24 +280,25 @@ function renderTeam() {
       : `<div class="empty">Aucun membre pour l'instant.</div>`;
     return `<div class="tgroup"><h3>${esc(g.label)}${g.sous ? ` <small>${esc(g.sous)}</small>` : ""} <small>${L.length}</small></h3><div class="tgrid">${cards}</div></div>`;
   }).join("");
-  if (!isA()) return;
+  if (!isGest()) return;
   const order = p => GROUPES.findIndex(x => x.k === p);
-  const L = [...M].sort((a, b) => order(a.poste) - order(b.poste) || rangIdx(a) - rangIdx(b) || a.nom.localeCompare(b.nom));
-  $("mTable").innerHTML = `<thead><tr><th>Nom</th><th>ID Discord</th><th>Poste</th><th>Grade / unité</th><th>Admin du site</th><th></th></tr></thead><tbody>${L.map(m => { const t = canTouch(m) && m.discord_id !== myId; return `<tr>
+  const L = M.filter(m => isA() || m.discord_id === myId || canTouch(m)).sort((a, b) => order(a.poste) - order(b.poste) || rangIdx(a) - rangIdx(b) || a.nom.localeCompare(b.nom));
+  $("mTable").innerHTML = `<thead><tr><th>Nom</th><th>ID Discord</th><th>Poste</th><th>Grade / unité</th><th>Admin du site</th><th></th></tr></thead><tbody>${L.map(m => { const t = canTouch(m); return `<tr>
     <td><span class="mrow">${avatarHTML(m.avatar, m.nom, "av sm")}<b>${esc(m.nom)}</b>${m.discord_id === myId ? " <small>(toi)</small>" : ""}</span></td><td><code>${esc(m.discord_id)}</code></td>
-    <td>${t ? `<select data-poste="${esc(m.discord_id)}" aria-label="Poste de ${esc(m.nom)}">${POSTES.map(([k, l]) => `<option value="${k}" ${m.poste === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` : esc(posteLabel(m.poste))}</td>
+    <td>${t ? `<select data-poste="${esc(m.discord_id)}" aria-label="Poste de ${esc(m.nom)}">${POSTES.filter(([k]) => posteOk(k) || m.poste === k).map(([k, l]) => `<option value="${k}" ${m.poste === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` : esc(posteLabel(m.poste))}</td>
     <td><div class="fx">${t ? champsPoste(m.poste, m, m.discord_id) : esc(titre(m))}</div></td>
     <td>${isSA() && m.discord_id !== myId ? `<label class="chk"><input type="checkbox" data-adm="${esc(m.discord_id)}" ${m.admin ? "checked" : ""}> Admin</label>` : (m.admin ? "Oui" : "")}</td>
     <td>${t ? `<button class="btn ghost sm" type="button" data-rm="${esc(m.discord_id)}">Retirer</button>` : ""}</td></tr>`; }).join("")}</tbody>`;
 }
 // valeurs par défaut quand on change de poste
-const defauts = k => { const g = grp(k); return { rang: g?.rangs ? g.rangs[g.rangs.length - 1][1] : (g?.libre || ""), unite: g?.unite ? UNITES[0][0] : "" }; };
+const defauts = k => { const g = grp(k); return { rang: g?.rangs ? g.rangs[g.rangs.length - 1][1] : (g?.libre || ""), unite: g?.unite ? (isCol() && !isA() ? prof.unite : UNITES[0][0]) : "" }; };
 $("tPoste").onchange = () => { $("tChamps").innerHTML = champsPoste($("tPoste").value, defauts($("tPoste").value)); };
-$("teamForm").onsubmit = async e => { e.preventDefault(); if (!isA()) return;
+$("teamForm").onsubmit = async e => { e.preventDefault(); if (!isGest()) return;
   const poste = $("tPoste").value, g = grp(poste), box = $("tChamps");
   const m = { discord_id: $("tId").value.trim(), nom: $("tNom").value.trim(), poste,
     rang: (box.querySelector(".fx-rang")?.value || "").trim(), unite: box.querySelector(".fx-unite")?.value || "" };
   if (!g.rangs && !g.libre) m.rang = "";
+  if (!posteOk(poste) || !rangOk(poste, m.rang) || !uniteOk(m.unite)) { $("teamMsg").textContent = "Tu ne peux pas ajouter quelqu'un à ce poste ou ce grade."; return; }
   if (!/^[0-9]{15,21}$/.test(m.discord_id)) { $("teamMsg").textContent = "L'ID Discord doit contenir uniquement des chiffres (15 à 21)."; return; }
   const { error } = await sb.from("fim_membres").insert(m);
   if (error) { $("teamMsg").textContent = error.code === "23505" ? "Cet ID Discord est déjà dans l'équipe." : "Ajout impossible (droits insuffisants ?)."; return; }
@@ -285,15 +310,15 @@ $("mTable").addEventListener("change", async e => {
   const id = a?.dataset.adm || s?.dataset.poste || f?.dataset.id; if (!id) return; const m = M.find(x => x.discord_id === id);
   let upd, msg;
   if (a && isSA()) { upd = { admin: a.checked }; msg = a.checked ? `a nommé ${m?.nom} admin du site` : `a retiré les droits d'admin à ${m?.nom}`; }
-  else if (s && isA()) { upd = { poste: s.value, ...defauts(s.value) }; msg = `a passé ${m?.nom} en ${posteLabel(s.value)}`; }
-  else if (f && isA()) { upd = f.classList.contains("fx-rang") ? { rang: f.value.trim().slice(0, 40) } : { unite: f.value }; msg = `a modifié ${m?.nom} : ${f.value}`; }
+  else if (s && canTouch(m) && posteOk(s.value)) { upd = { poste: s.value, ...defauts(s.value) }; msg = `a passé ${m?.nom} en ${posteLabel(s.value)}`; }
+  else if (f && canTouch(m)) { upd = f.classList.contains("fx-rang") ? { rang: f.value.trim().slice(0, 40) } : { unite: f.value }; msg = `a modifié ${m?.nom} : ${f.value}`; }
   else return;
   const { error } = await sb.from("fim_membres").update(upd).eq("discord_id", id);
   if (error) banner("Modification impossible."); else log(msg);
   loaders.membres();
 });
-$("mTable").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b || !isA()) return;
-  const m = M.find(x => x.discord_id === b.dataset.rm);
+$("mTable").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b) return;
+  const m = M.find(x => x.discord_id === b.dataset.rm); if (!m || !canTouch(m)) return;
   ask(`Retirer ${m?.nom || "ce membre"} ?`, "Il perdra immédiatement l'accès à l'espace FIM.", async () => {
     const { error } = await sb.from("fim_membres").delete().eq("discord_id", b.dataset.rm); if (error) throw error;
     log(`a retiré ${m?.nom || "un membre"} de l'équipe`); loaders.membres(); }, "", "Retirer"); });
@@ -365,7 +390,7 @@ function renderForms() {
   if (!isF()) return;
   $("fList").innerHTML = Fm.length ? Fm.map(f => { const n = Rp.filter(r => r.form === f.id && r.statut === "attente").length;
     return `<button class="item" type="button" data-form="${esc(f.id)}" aria-current="${fSel === f.id && !fEdit}"><b>${esc(f.titre)}</b><span class="tag ${f.ouvert ? "ok" : "lock"}">${f.ouvert ? "Ouvert" : "Fermé"}</span><span class="meta" style="grid-column:1/-1;margin:0">${esc(formDiv(f) || "Général")}${n ? ` · ${n} à traiter` : ""}</span></button>`; }).join("")
-    : `<div class="empty">Aucun formulaire.${isA() ? " Crée le premier avec le bouton au-dessus." : ""}</div>`;
+    : `<div class="empty">Aucun formulaire.${divsForm().length ? " Crée le premier avec le bouton au-dessus." : ""}</div>`;
   if (fEdit) return;
   renderFormMain();
 }
@@ -383,12 +408,12 @@ function renderFormMain() {
       ? `<button class="btn ok sm" type="button" data-acc="${esc(r.id)}">Accepter</button><button class="btn no sm" type="button" data-ref="${esc(r.id)}">Refuser</button><button class="btn light sm" type="button" data-trt="${esc(r.id)}">Marquer comme traitée</button>`
       : `<span class="note" style="margin:0">${esc(st[0])} par ${esc(r.traite_nom || "")} le ${esc(fmt(r.traite_at))}${r.motif ? " · Motif : " + esc(r.motif) : ""}</span>`;
     return `<div class="rep"><div class="rep-h"><div><b>${esc(rbx || dsc || "Réponse")}</b><div class="meta" style="margin-top:2px">Reçue le ${esc(fmt(r.at))}</div></div><span class="tag ${st[1]}">${st[0]}</span></div>
-      <dl>${rows || "<dt>—</dt><dd>Réponse vide</dd>"}</dl><div class="row mt">${acts}${isA() ? `<button class="btn ghost sm" type="button" data-delrep="${esc(r.id)}">Supprimer</button>` : ""}</div></div>`;
+      <dl>${rows || "<dt>—</dt><dd>Réponse vide</dd>"}</dl><div class="row mt">${acts}${canForm(f) ? `<button class="btn ghost sm" type="button" data-delrep="${esc(r.id)}">Supprimer</button>` : ""}</div></div>`;
   };
   const cnt = k => all.filter(r => k === "tous" || r.statut === k).length;
   $("fMain").innerHTML = `<div class="dh"><div><h2>${esc(f.titre)}</h2><div class="meta">${esc([formDiv(f) || "Général", f.description].filter(Boolean).join(" · "))}</div>
       <div class="linkbox"><code>${esc(formUrl(f.id))}</code><button class="btn sm light" type="button" id="fCopy">Copier le lien</button><a class="btn sm ghost" href="#form-${esc(f.id)}">Voir</a></div></div>
-    <div class="row"><span class="tag ${f.ouvert ? "ok" : "lock"}">${f.ouvert ? "Ouvert" : "Fermé"}</span>${isA() ? `<button class="btn sm ${f.ouvert ? "light" : "ok"}" type="button" id="fToggle">${f.ouvert ? "Fermer" : "Ouvrir"}</button><button class="btn sm light" type="button" id="fEditBtn">Modifier</button><button class="btn sm ghost" type="button" id="fDel">Supprimer</button>` : ""}</div></div>
+    <div class="row"><span class="tag ${f.ouvert ? "ok" : "lock"}">${f.ouvert ? "Ouvert" : "Fermé"}</span>${canForm(f) ? `<button class="btn sm ${f.ouvert ? "light" : "ok"}" type="button" id="fToggle">${f.ouvert ? "Fermer" : "Ouvrir"}</button><button class="btn sm light" type="button" id="fEditBtn">Modifier</button><button class="btn sm ghost" type="button" id="fDel">Supprimer</button>` : ""}</div></div>
     <div class="chips">${[["attente","À traiter"],["accepte","Acceptées"],["refuse","Refusées"],["traite","Traitées"],["tous","Toutes"]].map(([k, l]) => `<button class="chip" type="button" data-ff="${k}" aria-pressed="${fFilt === k}">${l} (${cnt(k)})</button>`).join("")}</div>
     ${L.length ? L.map(card).join("") : `<div class="empty">Aucune réponse ici.</div>`}`;
 }
@@ -396,7 +421,7 @@ function renderBuilder() {
   const e = fEdit;
   $("fMain").innerHTML = `<h2 class="h-md">${e.id ? "Modifier le formulaire" : "Nouveau formulaire"}</h2>
     <label class="f" for="fbT">Titre</label><input type="text" id="fbT" maxlength="100" value="${esc(e.titre)}" placeholder="Ex : Candidature Epsilon-11">
-    <label class="f" for="fbDiv">Division concernée</label><select id="fbDiv"><option value="">Général (toute la FIM)</option>${DIV.map(d => `<option value="${d.id}" ${e.division === d.id ? "selected" : ""}>${esc(d.nom)}</option>`).join("")}</select>
+    <label class="f" for="fbDiv">Division concernée</label><select id="fbDiv">${divsForm().map(id => `<option value="${id}" ${e.division === id ? "selected" : ""}>${esc(id ? divOf(id)?.nom : "Général (toute la FIM)")}</option>`).join("")}</select>
     <label class="f" for="fbD">Description (facultatif)</label><textarea id="fbD" maxlength="1500">${esc(e.description)}</textarea>
     <div class="row mt"><h3 class="h-sm" style="margin:0 auto 0 0">Questions</h3>${!e.questions.length ? `<button class="btn sm light" type="button" id="fbTpl">Utiliser le modèle « Candidature »</button>` : ""}</div>
     <div id="fbQs">${e.questions.map((q, i) => `<div class="qed" data-i="${i}">
@@ -409,7 +434,7 @@ function renderBuilder() {
     <p class="msg" id="fbMsg"></p>
     <div class="row mt"><button class="btn p" type="button" id="fbSave">Enregistrer</button><button class="btn ghost" type="button" id="fbCancel">Annuler</button></div>`;
 }
-$("fNew").onclick = () => { if (!isA()) return; fEdit = { id: null, titre: "", description: "", division: "", questions: [] }; fSel = null; renderForms(); renderBuilder(); };
+$("fNew").onclick = () => { if (!divsForm().length) return; fEdit = { id: null, titre: "", description: "", division: divsForm()[0], questions: [] }; fSel = null; renderForms(); renderBuilder(); };
 $("fList").onclick = e => { const b = e.target.closest("[data-form]"); if (!b) return; fSel = b.dataset.form; fEdit = null; fFilt = "attente"; renderForms(); };
 $("fMain").addEventListener("input", e => { if (!fEdit) return;
   if (e.target.id === "fbT") fEdit.titre = e.target.value; else if (e.target.id === "fbD") fEdit.description = e.target.value; else if (e.target.id === "fbDiv") fEdit.division = e.target.value;
@@ -432,6 +457,7 @@ $("fMain").addEventListener("click", async e => {
     if (t.id === "fbCancel") { fEdit = null; renderForms(); return; }
     if (t.id === "fbSave") {
       const e2 = fEdit, msg = m => $("fbMsg").textContent = m;
+      if (!divsForm().includes(e2.division || "")) return msg("Tu ne peux pas créer de formulaire pour cette division.");
       if (!e2.titre.trim()) return msg("Donne un titre au formulaire.");
       if (!e2.questions.length) return msg("Ajoute au moins une question.");
       if (e2.questions.some(q => !q.label.trim())) return msg("Chaque question doit avoir un intitulé.");
@@ -448,10 +474,10 @@ $("fMain").addEventListener("click", async e => {
   const f = Fm.find(x => x.id === fSel); if (!f) return;
   const ff = t.closest("[data-ff]"); if (ff) { fFilt = ff.dataset.ff; renderFormMain(); return; }
   if (t.id === "fCopy") { try { await navigator.clipboard.writeText(formUrl(f.id)); t.textContent = "Copié !"; } catch { t.textContent = "Sélectionne le lien"; } return; }
-  if (t.id === "fToggle" && isA()) { const { error } = await sb.from("fim_formulaires").update({ ouvert: !f.ouvert }).eq("id", f.id); if (error) return banner("Changement impossible.");
+  if (t.id === "fToggle" && canForm(f)) { const { error } = await sb.from("fim_formulaires").update({ ouvert: !f.ouvert }).eq("id", f.id); if (error) return banner("Changement impossible.");
     log(`${f.ouvert ? "a fermé" : "a ouvert"} le formulaire « ${f.titre} »`); loaders.formulaires(); return; }
-  if (t.id === "fEditBtn" && isA()) { fEdit = { id: f.id, titre: f.titre, description: f.description || "", division: f.division || "", questions: JSON.parse(JSON.stringify(f.questions || [])) }; renderForms(); renderBuilder(); return; }
-  if (t.id === "fDel" && isA()) { ask(`Supprimer « ${f.titre} » ?`, "Le formulaire et toutes ses réponses seront supprimés définitivement.", async () => {
+  if (t.id === "fEditBtn" && canForm(f)) { fEdit = { id: f.id, titre: f.titre, description: f.description || "", division: f.division || "", questions: JSON.parse(JSON.stringify(f.questions || [])) }; renderForms(); renderBuilder(); return; }
+  if (t.id === "fDel" && canForm(f)) { ask(`Supprimer « ${f.titre} » ?`, "Le formulaire et toutes ses réponses seront supprimés définitivement.", async () => {
       const { error } = await sb.from("fim_formulaires").delete().eq("id", f.id); if (error) throw error;
       log(`a supprimé le formulaire « ${f.titre} »`); fSel = null; await Promise.all([loaders.formulaires(), loaders.reponses()]); }, "", "Supprimer"); return; }
   const id = t.dataset.acc || t.dataset.ref || t.dataset.trt || t.dataset.delrep; if (!id) return;
@@ -464,7 +490,7 @@ $("fMain").addEventListener("click", async e => {
       const { error } = await done("refuse", { motif: ($("refM")?.value || "").trim().slice(0, 300) }); if (error) throw error;
       log(`a refusé ${who} (« ${f.titre} »)`); loaders.reponses(); }, `<label class="f" for="refM">Motif (facultatif)</label><input type="text" id="refM" maxlength="300">`, "Refuser");
   } else if (t.dataset.trt) { const { error } = await done("traite"); if (error) return banner("Action impossible."); loaders.reponses(); }
-  else if (t.dataset.delrep && isA()) ask("Supprimer cette réponse ?", "Elle sera supprimée définitivement.", async () => { const { error } = await sb.from("fim_reponses").delete().eq("id", r.id); if (error) throw error; loaders.reponses(); }, "", "Supprimer");
+  else if (t.dataset.delrep && canForm(f)) ask("Supprimer cette réponse ?", "Elle sera supprimée définitivement.", async () => { const { error } = await sb.from("fim_reponses").delete().eq("id", r.id); if (error) throw error; loaders.reponses(); }, "", "Supprimer");
 });
 
 /* ---------- Historique ---------- */
@@ -493,4 +519,4 @@ if (sb) {
   sb.channel("fim08").on("postgres_changes", { event: "*", schema: "public" }, p => refetch(p.table)).subscribe();
   let first = true;
   sb.auth.onAuthStateChange((ev, session) => { if (!first && ev === "TOKEN_REFRESHED") return; first = false; setTimeout(() => setUser(session?.user), 0); });
-} else { R = {}; renderRecru(); }
+} else { R = {}; renderRecru(); ready = true; route(); }

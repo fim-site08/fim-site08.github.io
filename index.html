@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 <link rel="icon" href="favicon.png">
 </head>
 <body>
@@ -135,7 +135,7 @@
     <div id="team"><div class="empty">Chargement…</div></div>
     <div id="teamAdmin" hidden>
       <h2 class="h-md mt2">Gérer l'équipe</h2>
-      <p class="sub">Ajoute un membre avec son ID Discord, son poste et son grade. Le Directeur général, son adjoint et le Secrétaire général gèrent le site ; l'IGFIM et les colonels voient les formulaires et l'historique ; les membres d'unité apparaissent dans les effectifs. Un « Admin du site » gère tout.</p>
+      <p class="sub">Ajoute un membre avec son ID Discord, son poste et son grade. La direction de la FIM gère tout le monde ; un colonel gère les membres de son unité ; la Direction IGFIM gère les Cellules Cerbère et Sphinx (et les grades de direction en dessous du sien).</p>
       <form id="teamForm" class="panel tform">
         <div><label class="f" for="tId">ID Discord</label><input type="text" id="tId" required inputmode="numeric" pattern="[0-9]{15,21}" maxlength="21" placeholder="123456789012345678"></div>
         <div><label class="f" for="tNom">Nom (RP)</label><input type="text" id="tNom" required maxlength="40"></div>
@@ -152,8 +152,8 @@
 <!-- ============ CONNEXION ============ -->
 <section class="view" id="v-connexion">
   <div class="pagehead"><div class="wrap">
-    <h1>Espace FIM</h1>
-    <p class="lead">Réservé au commandement et aux cadres des divisions. Les candidats n'ont pas besoin de se connecter. Voici ce que fait la connexion Discord.</p>
+    <h1>Connexion</h1>
+    <p class="lead">Le site de la FIM Site-08 est accessible uniquement après une connexion avec Discord. Voici exactement ce que fait cette connexion.</p>
   </div></div>
   <div class="sec"><div class="wrap">
     <ol class="privlist">
@@ -230,6 +230,6 @@
 </div></div>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>
