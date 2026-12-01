@@ -7,8 +7,8 @@
 <meta name="description" content="Forces d'Intervention Mobiles du Site-08 : divisions, recrutement et annonces.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700&family=Roboto+Mono:wght@500&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=11">
 <link rel="icon" href="favicon.png">
 </head>
 <body>
@@ -31,6 +31,7 @@
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
+<div class="scip"><span>SCiPNET · Site-08</span><span><i></i>Connecté</span></div>
 
 <div class="banner" id="banner" hidden><div id="bannerTxt"></div></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -65,14 +66,7 @@
     </div>
   </div></div>
 
-  <div class="sec alt"><div class="wrap">
-    <h2>Organisation</h2>
-    <p class="sub">Toutes les divisions dépendent du Haut Commandement de la FIM.</p>
-    <div class="org">
-      <div class="org-top"><b>Haut Commandement FIM</b><span>Direction des opérations du Site-08</span></div>
-      <div class="org-row" id="orgRow"></div>
-    </div>
-  </div></div>
+  <div hidden><div id="orgRow"></div></div>
 </section>
 
 <!-- ============ DIVISIONS ============ -->
@@ -227,6 +221,6 @@
 </div></div>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>
