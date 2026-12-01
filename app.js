@@ -87,7 +87,7 @@ const sb = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { 
 if (!sb) banner("Le site n'est pas encore relié à Supabase : remplis le fichier supabase-config.js (voir GUIDE).");
 
 /* ---------- État ---------- */
-let me = null, myId = "", prof = null, mySave = 0, lastUid = null;
+let me = null, myId = "", prof = null, mySave = 0, lastUid;
 let M = [], E = [], A = [], J = [], TX = [], R = null, Fm = [], Rp = [], fmLoaded = false, curForm = null, fSel = null, fEdit = null, fFilt = "attente";
 const isF = () => !!prof && prof.poste !== "membre";
 const isSA = () => !!prof?.admin;
@@ -130,13 +130,16 @@ function show(r) {
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + r));
   document.querySelectorAll("nav a").forEach(a => { if (a.dataset.r === r) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if (typeof renderBlocs === "function" && $("txFab")) $("txFab").hidden = !isA() || !["accueil","divisions","recrutement","equipe"].includes(r);
+  document.body.classList.remove("menu"); $("burger")?.setAttribute("aria-expanded", "false");
   window.scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
+$("burger").onclick = () => { const o = document.body.classList.toggle("menu"); $("burger").setAttribute("aria-expanded", o); };
+$("scrim").onclick = () => { document.body.classList.remove("menu"); $("burger").setAttribute("aria-expanded", "false"); };
 
 /* ---------- Pages statiques construites depuis DIV ---------- */
 function renderStatic() {
-  $("heroGrid").innerHTML = DIV.map(d => `<a href="#div-${d.id}">${logoHTML(d)}<span>${esc(d.nom)}</span></a>`).join("");
+  $("heroGrid").innerHTML = DIV.map(d => `<a class="dcard" href="#div-${d.id}">${logoHTML(d)}<span class="dc-t"><b>${esc(d.nom)}</b><span>${esc(d.court)}</span></span><span class="dc-s" id="hs-${d.id}"></span></a>`).join("");
   $("orgRow").innerHTML = DIV.map(d => `<a href="#div-${d.id}">${logoHTML(d, "md")}<b>${esc(d.nom)}</b><span>${esc(d.court)}</span></a>`).join("");
   $("divJump").innerHTML = DIV.map(d => `<a class="btn sm light" href="#div-${d.id}">${esc(d.nom)}</a>`).join("");
   $("divList").innerHTML = DIV.map(d => `<section class="dsec" id="div-${d.id}"><div class="wrap dsec-in">
@@ -188,7 +191,7 @@ function renderWho() {
   if (pk.length) $("tChamps").innerHTML = champsPoste(pk[0][0], defauts(pk[0][0]));
   if (!me) { $("who").innerHTML = `<a class="btn sm light" href="#connexion">Espace FIM</a>`; return; }
   const name = prof?.nom || me.user_metadata?.full_name || "Connecté";
-  $("who").innerHTML = `${avatarHTML(me.user_metadata?.avatar_url, name, "who-av")}<span>${esc(name)}${prof ? " · " + esc(titre(prof)) : ""}</span><button class="btn sm light" type="button" id="logout">Déconnexion</button>`;
+  $("who").innerHTML = `<div class="who-id">${avatarHTML(me.user_metadata?.avatar_url, name, "who-av")}<span><b>${esc(name)}</b>${prof ? `<small>${esc(titre(prof))}</small>` : ""}</span></div><button class="btn sm ghost" type="button" id="logout">Déconnexion</button>`;
   $("logout").onclick = logout;
 }
 
@@ -241,6 +244,7 @@ function renderRecru() {
       <p><span class="pill ${r.ouvert ? "open" : ""}"><i></i>${r.ouvert ? "Recrutement ouvert" : "Recrutement fermé"}</span></p>
       <p>${esc(r.message || (r.ouvert ? "Les candidatures sont ouvertes." : "Les prochaines dates seront annoncées sur le Discord."))}</p>
       ${postuler(d) ? `<div class="row">${postuler(d)}</div>` : ""}</div></div>`; }).join("");
+  DIV.forEach(d => { const hs = $("hs-" + d.id); if (hs) hs.innerHTML = `<span class="pill ${isOpen(d.id) ? "open" : ""}"><i></i>${isOpen(d.id) ? "Recrute" : "Fermé"}</span>`; });
   DIV.forEach(d => { const st = $("st-" + d.id), cta = $("cta-" + d.id);
     if (st) st.innerHTML = isOpen(d.id) ? `<span class="pill open"><i></i>Ouvert</span>` : `<span class="pill"><i></i>Fermé</span>`;
     if (cta) cta.innerHTML = postuler(d, "btn p"); });

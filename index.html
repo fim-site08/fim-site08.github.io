@@ -7,27 +7,30 @@
 <meta name="description" content="Forces d'Intervention Mobiles du Site-08 : divisions, recrutement et annonces.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=7">
 <link rel="icon" href="favicon.png">
 </head>
 <body>
 
-<header class="hdr">
-  <div class="hdr-in">
-    <a href="#accueil" class="brand"><img class="logo" src="logos/fim.png" alt="" width="38" height="38"><span>FIM · Site<em>-08</em></span></a>
-    <nav id="nav" aria-label="Navigation">
-      <a href="#accueil" data-r="accueil">Accueil</a>
-      <a href="#divisions" data-r="divisions">Divisions</a>
-      <a href="#recrutement" data-r="recrutement">Recrutement</a>
-      <a href="#equipe" data-r="equipe">Effectifs</a>
-      <span class="nav-sep priv" aria-hidden="true"></span>
-      <a href="#formulaires" data-r="formulaires" class="priv">Formulaires<span class="badge" id="repBadge" hidden></span></a>
-      <a href="#historique" data-r="historique" class="priv">Historique</a>
-    </nav>
-    <div class="who" id="who"><a class="btn sm light" href="#connexion">Espace FIM</a></div>
-  </div>
-</header>
+<div class="mbar"><a href="#accueil" class="brand"><img class="logo" src="logos/fim.png" alt="" width="34" height="34"><span>FIM <b>Site-08</b></span></a>
+  <button class="burger" type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
+<aside class="side" id="side">
+  <a href="#accueil" class="brand"><img class="logo" src="logos/fim.png" alt="" width="44" height="44"><span><b>FIM · Site-08</b><small>Forces d'Intervention Mobiles</small></span></a>
+  <nav id="nav" aria-label="Navigation">
+    <span class="navlbl">Site</span>
+    <a href="#accueil" data-r="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+    <a href="#divisions" data-r="divisions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Divisions</a>
+    <a href="#recrutement" data-r="recrutement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Recrutement</a>
+    <a href="#equipe" data-r="equipe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Effectifs</a>
+    <span class="navlbl priv">Commandement</span>
+    <a href="#formulaires" data-r="formulaires" class="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Formulaires<span class="badge" id="repBadge" hidden></span></a>
+    <a href="#historique" data-r="historique" class="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</a>
+  </nav>
+  <div class="who" id="who"><a class="btn sm light" href="#connexion">Espace FIM</a></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="main">
 
 <div class="banner" id="banner" hidden><div id="bannerTxt"></div></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -36,18 +39,13 @@
 <main>
 <!-- ============ ACCUEIL ============ -->
 <section class="view" id="v-accueil">
-  <div class="hero">
-    <div class="wrap hero-in">
-      <div class="hero-txt">
-        <p class="kicker">Fondation SCP · Site-08</p>
-        <h1>Forces d'Intervention<br><em>Mobiles</em></h1>
-        <p class="lead">Quand le confinement cède, quand une menace frappe à la porte ou quand la Fondation doit se regarder en face, ce sont elles qu'on envoie. Quatre divisions, un seul commandement.</p>
-        <div class="row"><a class="btn p" href="#divisions">Découvrir les divisions</a><a class="btn light" href="#recrutement">Rejoindre la FIM</a></div>
-      </div>
-      <div class="hero-grid" id="heroGrid"></div>
-    </div>
+  <div class="hero"><div class="wrap">
+    <p class="eyebrow">Fondation SCP <i>/</i> Site-08 <i>/</i> Commandement FIM</p>
+    <h1>Forces d'Intervention <em>Mobiles</em></h1>
+    <p class="lead">Quand le confinement cède, quand une menace frappe à la porte ou quand la Fondation doit se regarder en face, ce sont elles qu'on envoie. Quatre divisions, un seul commandement.</p>
+    <div class="row mt"><a class="btn p" href="#divisions">Découvrir les divisions</a><a class="btn light" href="#recrutement">Rejoindre la FIM</a></div>
   </div>
-
+  <div class="wrap"><div class="hero-grid" id="heroGrid"></div></div></div>
   <div class="strip"><div class="wrap" id="recStrip"></div></div>
   <div class="formsbar" id="homeForms" hidden></div>
 
@@ -81,6 +79,7 @@
 <!-- ============ DIVISIONS ============ -->
 <section class="view" id="v-divisions">
   <div class="pagehead"><div class="wrap">
+    <p class="eyebrow">Site-08 <i>/</i> Divisions</p>
     <h1>Les divisions</h1>
     <p class="lead">Chaque division a sa mission, son terrain et ses exigences. Choisis celle qui te ressemble.</p>
   </div></div>
@@ -91,6 +90,7 @@
 <!-- ============ RECRUTEMENT ============ -->
 <section class="view" id="v-recrutement">
   <div class="pagehead"><div class="wrap">
+    <p class="eyebrow">Site-08 <i>/</i> Recrutement</p>
     <h1>Recrutement</h1>
     <p class="lead">Les recrutements se font division par division. Voici où en est chacune.</p>
   </div></div>
@@ -130,6 +130,7 @@
 <!-- ============ ÉQUIPE ============ -->
 <section class="view" id="v-equipe">
   <div class="pagehead"><div class="wrap">
+    <p class="eyebrow">Site-08 <i>/</i> Effectifs</p>
     <h1>Effectifs</h1>
     <p class="lead">La direction de la FIM, l'IGFIM, les colonels des divisions et les membres des unités.</p>
   </div></div>
@@ -154,6 +155,7 @@
 <!-- ============ CONNEXION ============ -->
 <section class="view" id="v-connexion">
   <div class="pagehead"><div class="wrap">
+    <p class="eyebrow">Site-08 <i>/</i> Accès</p>
     <h1>Connexion</h1>
     <p class="lead">Le site de la FIM Site-08 est accessible uniquement après une connexion avec Discord. Voici exactement ce que fait cette connexion.</p>
   </div></div>
@@ -187,6 +189,7 @@
 <!-- ============ FORMULAIRE PUBLIC ============ -->
 <section class="view" id="v-form">
   <div class="pagehead"><div class="wrap narrow">
+    <p class="eyebrow">Site-08 <i>/</i> Formulaire</p>
     <h1 id="pfTitre">Formulaire</h1>
     <div class="lead prose" id="pfDesc"></div>
   </div></div>
@@ -196,6 +199,7 @@
 <!-- ============ FORMULAIRES (privé) ============ -->
 <section class="view" id="v-formulaires">
   <div class="pagehead"><div class="wrap">
+    <p class="eyebrow">Site-08 <i>/</i> Commandement</p>
     <h1>Formulaires</h1>
     <p class="lead">Crée des formulaires (candidatures par division, signalements…), partage leur lien et traite les réponses.</p>
   </div></div>
@@ -211,6 +215,7 @@
 <!-- ============ HISTORIQUE (privé) ============ -->
 <section class="view" id="v-historique">
   <div class="pagehead"><div class="wrap">
+    <p class="eyebrow">Site-08 <i>/</i> Commandement</p>
     <h1>Historique</h1>
     <p class="lead">Toutes les actions du commandement, de la plus récente à la plus ancienne.</p>
   </div></div>
@@ -222,9 +227,10 @@
 </main>
 
 <footer class="foot"><div class="wrap foot-in">
-  <span class="foot-l"><img src="logos/fim.png" alt="" width="32" height="32"><span>Forces d'Intervention Mobiles · Site-08</span></span>
-  <em>Sécuriser. Contenir. Protéger.</em>
+  <span class="foot-l"><img src="logos/fim.png" alt="" width="28" height="28"><span>Forces d'Intervention Mobiles · Site-08</span></span>
+  <span class="motto">Sécuriser <i>/</i> Contenir <i>/</i> Protéger</span>
 </div></footer>
+</div>
 
 <div class="ov" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
   <h3 id="mT"></h3><p id="mP"></p><div id="mX"></div>
@@ -232,6 +238,6 @@
 </div></div>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>
