@@ -1,8 +1,4 @@
-/* FIM · Site-08 — interface v2 « console de commandement »
-   Barre latérale fixe, noir graphite, encre blanc cassé, un seul accent laiton.
-   Titres en Barlow Condensed (majuscules), texte en IBM Plex Sans, repères en IBM Plex Mono.
-   Formes droites (rayons courts), filets fins, étiquettes en code.
-   Le contenu public et l'espace commandement partagent la même grille. */
+/* FIM Site-08 */
 :root{color-scheme:dark;
 --bg:#0c0d0f;--bg2:#101215;--side:#08090a;--panel:#14161a;--panel2:#1a1d22;
 --line:#22262c;--line2:#323840;
@@ -127,7 +123,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc);outline:none}
 .hero h1 em{display:block}
 .hero .lead{font-size:18px;position:relative;z-index:1}
 .hero .row{position:relative;z-index:1}
-.hero-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:clamp(40px,5vw,64px);position:relative;z-index:1}
+.hero-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(40px,5vw,64px);position:relative;z-index:1}
 .dcard{display:flex;flex-direction:column;gap:12px;padding:18px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;transition:border-color .15s,transform .15s}
 .dcard:hover{border-color:var(--acc);transform:translateY(-2px)}
 .dcard .dlogo{width:64px;height:64px}
@@ -154,7 +150,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc);outline:none}
 .org-top{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px;border:1px solid var(--acc);border-radius:var(--r);background:var(--accbg);max-width:420px;margin:0 auto}
 .org-top b{font:600 24px var(--disp);text-transform:uppercase}
 .org-top span{font-size:13.5px;color:var(--mute)}
-.org-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:28px;padding-top:28px;border-top:1px dashed var(--line2);position:relative}
+.org-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px;padding-top:28px;border-top:1px dashed var(--line2);position:relative}
 .org-row::before{content:"";position:absolute;left:50%;top:-29px;height:28px;border-left:1px dashed var(--line2)}
 .org-row a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;text-decoration:none;padding:16px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
 .org-row a:hover{border-color:var(--line2)}
@@ -370,7 +366,7 @@ body.guest .pagehead{text-align:left}
 .motto i{font-style:normal;color:var(--acc);margin:0 6px}
 
 /* ---------- Petits écrans ---------- */
-@media(max-width:1180px){.hero-grid,.org-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1180px){.hero-grid,.org-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:960px){
   .side{transform:translateX(-100%);transition:transform .25s ease;box-shadow:none;top:0}
   body.menu .side{transform:none;box-shadow:20px 0 60px rgb(0 0 0/.6)}
@@ -405,3 +401,122 @@ body.guest .pagehead{text-align:left}
   .tbl.stack td::before{content:attr(data-l);font:500 11px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em;padding-top:4px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- Version sobre ---------- */
+:root{--acc:#d9d9d4;--acc2:#ffffff;--accbg:#1a1c20;--mono:var(--sans)}
+h1,h2{text-transform:none}
+h1{text-transform:uppercase}
+.btn.p,.btn.red,.btn.dark{color:#0c0d0f}
+.hero{background:none;padding:clamp(48px,6vw,80px) 0 clamp(32px,4vw,48px)}
+.hero::after{display:none}
+.hero h1{font-size:clamp(46px,6.4vw,84px);line-height:.95;max-width:none}
+.hero .lead{font-size:17px}
+.pagehead{background:none}
+.pagehead h1{font-size:clamp(40px,5vw,62px)}
+.navlbl,label.f,.pill,.tag,.chip,.score,.pts,.botst,.pfsteps,.facts dt,.divtag,.nick,.qkind,.pagesep,.slot-add,.dirty,.tbl th,.motto,.strip .wrap>b,.who-id small,.brand small,.log time,.ann time,.badge{font-family:var(--sans);letter-spacing:0;text-transform:none}
+.navlbl{font-size:12px;font-weight:600}
+label.f{font-size:13px;color:var(--mute)}
+.pill{font-size:12.5px;border-radius:999px}
+.tag{font-size:12px;border-radius:999px}
+.chip{font-size:13.5px;border-radius:999px}
+.strip .wrap>b{font-size:14px;font-weight:600;color:var(--ink)}
+.facts dt{font-size:12.5px}
+.nick{font-size:14px;color:var(--mute);font-style:italic}
+.divtag{font-size:12.5px;color:var(--mute)}
+.tbl th{font-size:12.5px}
+.motto{font-size:13px}
+.prose li{border-bottom:0;padding:4px 0 4px 18px}
+.prose li::before{width:5px;height:5px;border:0;background:var(--mute);border-radius:50%;transform:none;left:2px;top:14px}
+.steps li{grid-template-columns:28px minmax(0,1fr);border-bottom:0;padding:7px 0}
+.steps li::before{content:counter(s) ".";font:600 16px/1.6 var(--sans);color:var(--mute)}
+.dcard:hover{border-color:var(--line2);transform:none}
+.dc-t b,.org-row b,.reccard h3,.flink b,.member b,.rrow b,.rep-n b,.ann h3,.tgroup h3,.privlist h3,.modal h3,.org-top b,.tblock h3,.h-md,.h-lg{text-transform:none}
+.org-top{border-color:var(--line2);background:var(--panel)}
+.member.top{border-color:var(--line2);background:var(--panel)}
+.member.top .av{border-color:var(--line2)}
+nav a[aria-current=page]{border-left-color:transparent;border-radius:var(--r)}
+nav a[aria-current=page] svg{color:inherit}
+.modal{border-top:1px solid var(--line2)}
+.toast{border-left:0}
+.login-box{border-color:var(--line2)}
+.privtxt{max-width:680px;color:var(--mute)}.privtxt p{margin:0 0 12px}
+.txb.important .txb-in{border-left:1px solid #5d4c22;background:#221d10}.txb.important h2{color:var(--warn)}
+.slot-add{border-color:var(--line2);color:var(--mute)}
+
+/* ---------- Habillage SCiPNET ---------- */
+/* SCiPNET — terminal de la Fondation */
+:root{color-scheme:dark;--bg:#0a0a0a;--bg2:#0f0f0f;--side:#050505;--panel:#111;--panel2:#181818;--line:#2a2a2a;--line2:#3d3d3d;
+--ink:#e2e2e2;--mute:#a8a8a8;--dim:#6e6e6e;--acc:#e2e2e2;--acc2:#fff;--accbg:#161616;
+--ok:#9be29b;--okbg:#0f1f0f;--red:#ff6b6b;--redbg:#250d0d;--run:#d0d0d0;--runbg:#1a1a1a;--warn:#e8c96a;
+--disp:"IBM Plex Mono","Courier New",monospace;--sans:"IBM Plex Mono","Courier New",monospace;--mono:"IBM Plex Mono","Courier New",monospace;--r:0px;--sidew:250px}
+body{font-size:14px;line-height:1.6;background:var(--bg)}
+h1,h2,h3{font-family:var(--mono);font-weight:500;letter-spacing:0;text-transform:uppercase}
+h1{font-size:clamp(26px,3vw,36px)!important;line-height:1.2!important}
+h2{font-size:20px}h3{font-size:16px}
+h1::before{content:"> ";color:var(--dim)}
+.main::before{content:"SCiPNET  //  BASE DE DONNÉES SÉCURISÉE DE LA FONDATION  //  SITE-08  //  CONNEXION CHIFFRÉE";display:block;padding:7px clamp(18px,3.4vw,44px);font:500 11px var(--mono);letter-spacing:.12em;color:#0a0a0a;background:#d8d8d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side{background:var(--side);border-right:1px solid var(--line2);padding:18px 14px}
+.brand{border-bottom:1px dashed var(--line2)}
+.brand b{font:600 16px var(--mono);letter-spacing:.04em}
+.brand small{font-size:10px;letter-spacing:.08em}
+.logo{filter:grayscale(1)}
+.navlbl{font-size:11px;letter-spacing:.12em;color:var(--dim);padding-top:18px}
+.navlbl::before{content:"//\00a0"}
+nav a{border-radius:0;border:0;font-size:13.5px;padding:8px 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+nav a svg{display:none}
+nav a::before{content:"  ";white-space:pre;width:2ch;color:var(--ink)}
+nav a:hover{background:var(--panel2);color:var(--ink)}
+nav a[aria-current=page]{background:#e2e2e2;color:#000;border:0}
+nav a[aria-current=page]::before{content:"> ";color:#000}
+.badge{background:var(--red);color:#000;border-radius:0}
+.who{border-top:1px dashed var(--line2)}
+.who-id b{text-transform:uppercase;font-size:13px}
+.who-id small::before{content:"ACCRÉDITATION : ";color:var(--dim)}
+.who-av,.av,.av.sm,.member .av{border-radius:0!important;filter:grayscale(1)}
+.hero,.pagehead{background:none;border-bottom:1px dashed var(--line2);padding:34px 0 26px}
+.hero h1{max-width:none}
+.lead,.hero .lead{font-size:14px;color:var(--mute)}
+.sec{padding:30px 0}.sec.alt{background:none;border-color:var(--line);border-style:dashed none}
+.btn{border-radius:0;border:1px solid var(--line2);font:500 12.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;min-height:38px;background:none}
+.btn::before{content:"[ "}.btn::after{content:" ]"}
+.btn.sm{min-height:32px;font-size:11.5px}
+.btn:hover{background:var(--ink);color:#000;border-color:var(--ink)}
+.btn.p{background:var(--ink);color:#000;border-color:var(--ink)}.btn.p:hover{background:#fff}
+.btn.light{background:none;color:var(--ink)}
+.btn.ok{background:var(--okbg);color:var(--ok);border-color:#2e5a2e}.btn.ok:hover{background:var(--ok);color:#000}
+.btn.no{background:var(--redbg);color:var(--red);border-color:#5a2222}.btn.no:hover{background:var(--red);color:#000}
+.btn.ghost{border-color:transparent;color:var(--mute)}
+.btn.discord{background:#5865f2;color:#fff;border-color:#5865f2}
+.btn.discord::before,.btn.discord::after,.who .btn::before,.who .btn::after{content:none}
+.panel,.dcard,.reccard,.member,.item,.rep,.qed,.flink,.org-row a,.org-top,.modal,.privtxt{border-radius:0!important;background:var(--panel);border:1px solid var(--line2)}
+.dcard:hover,.flink:hover{border-color:var(--ink)}
+.dcard .dlogo,.org-row .dlogo,.reccard .dlogo,.dsec .dlogo{filter:grayscale(1)}
+.dc-t b,.reccard h3,.member b,.rep-n b,.flink b,.org-row b,.org-top b,.dsec h2,.tgroup h3,.ann h3,.modal h3,.rrow b{font-family:var(--mono);font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.dc-t b{font-size:16px}.reccard h3,.flink b{font-size:16px}.member b{font-size:14px}.rep-n b{font-size:14px}.ann h3{font-size:17px}.dsec h2{font-size:26px}.org-row b,.org-top b{font-size:15px}
+.dc-t span,.member span,.org-row span{font-size:12px}
+.tgroup h3{font-size:14px;border-bottom:1px dashed var(--line2)}
+.tgroup h3::before{content:"//\00a0";color:var(--dim)}
+.pill,.tag,.chip,.score,.pts,.botst{border-radius:0!important;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+.pill i{border-radius:0}
+.pill::before{content:"["}.pill::after{content:"]"}
+.chip[aria-pressed=true]{background:var(--ink);color:#000}
+input[type=text],input[type=url],input[type=number],input[type=search],input[type=email],textarea,select{border-radius:0;background:#000;border:1px solid var(--line2);font:14px var(--mono)}
+input:focus,textarea:focus,select:focus{border-color:var(--ink)}
+label.f{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.chk input{accent-color:#e2e2e2}
+.prose li::before{content:"-";width:auto;height:auto;background:none;color:var(--dim);top:4px}
+.steps li::before{content:"0" counter(s) ".";font:500 14px var(--mono)}
+.facts{border-radius:0}
+.strip{background:none;border-style:dashed none}
+.toast{border-radius:0;background:var(--ink);color:#000;font-family:var(--mono)}
+.fab{border-radius:0;font-family:var(--mono);text-transform:uppercase;font-size:12px}
+.mbar{background:#050505;border-bottom:1px solid var(--line2)}.mbar .brand span{font-family:var(--mono);font-size:15px}.mbar .brand b{color:var(--ink)}
+.burger{border-radius:0}
+.foot{border-top:1px dashed var(--line2);font-size:12px}.motto{font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+.foot-l img{filter:grayscale(1)}
+.txb.important .txb-in{background:#1d1608;border:1px solid #5d4c22}
+.notice{border-radius:0}
+.linkbox code,.idbox{border-radius:0}
+.tbl th{background:#000}
+::selection{background:#e2e2e2;color:#000}
+.privtxt{padding:18px 20px}

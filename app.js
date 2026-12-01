@@ -6,10 +6,6 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabase-config.js";
    (logo : mets l'image dans le dossier logos/ avec le nom indiqué)
    ===================================================================== */
 const DIV = [
-  { id: "igfim", code: "IG", nom: "IGFIM", nick: "Inspection Générale de la F.I.M", logo: "logos/igfim.png",
-    court: "Contrôle interne de la FIM",
-    mission: "L'IGFIM veille à ce que la FIM reste irréprochable. Elle contrôle le respect du Code d'éthique et des procédures, enquête sur les manquements et peut superviser n'importe quelle intervention.",
-    faits: [["Rôle", "Contrôle interne, enquêtes, supervision"], ["Cellules", "Cerbère (agents) · Sphinx (enquêteurs)"], ["Rattachement", "Haut Commandement FIM"]] },
   { id: "alpha1", code: "Α-1", nom: "Alpha-1", nick: "", logo: "logos/alpha1.png",
     court: "Défense des intérêts du Conseil O5",
     mission: "La Force d'Intervention Mobile Alpha-1 a pour mission de défendre les intérêts du Conseil O5. Elle n'est déployée que sur demande directe du Conseil, pour les opérations les plus sensibles.",
@@ -36,10 +32,8 @@ const GROUPES = [
   { k: "dg",        label: "Directeur général",          seul: "Directeur général" },
   { k: "dga",       label: "Directeur général adjoint",  seul: "Directeur général adjoint" },
   { k: "sg",        label: "Secrétaire général",         seul: "Secrétaire général" },
-  { k: "igfim_dir", label: "Direction IGFIM", rangs: [["CG","Commissaire général"],["DJ","Directeur judiciaire"],["CSE","Chef de section"]] },
+  { k: "webadmin",  label: "Plateformes web",            seul: "Administrateur des plateformes web", sous: "Sites et bots" },
   { k: "colonel",   label: "Colonels", seul: "Colonel", unite: true },
-  { k: "cerbere",   label: "Cellule Cerbère", sous: "Agents IGFIM", rangs: [["CMDT","Capitaine-Commandant"],["ADJ","Adjudant"],["1SGT","Premier Sergent"],["CCH","Caporal-Chef"],["1SDT","Premier Soldat"]] },
-  { k: "sphinx",    label: "Cellule Sphinx", sous: "Enquêteurs IGFIM", rangs: [["CDV","Commissaire divisionnaire"],["ASP","Agent spécial"],["INP","Inspecteur"]] },
   { k: "membre",    label: "Membres d'unité", unite: true, libre: "Opérateur" }
 ];
 const POSTES = GROUPES.map(g => [g.k, g.label]);
@@ -89,23 +83,21 @@ if (!sb) banner("Le site n'est pas encore relié à Supabase : remplis le fichie
 /* ---------- État ---------- */
 let me = null, myId = "", prof = null, mySave = 0, lastUid;
 let M = [], E = [], A = [], J = [], TX = [], R = null, Fm = [], Rp = [], fmLoaded = false, curForm = null, fSel = null, fEdit = null, fFilt = "attente";
-const isF = () => !!prof && prof.poste !== "membre";
+const isF = () => !!prof && (!!prof.admin || ["webadmin","dg","dga","sg","colonel"].includes(prof.poste));
 const isSA = () => !!prof?.admin;
-const isA = () => isSA() || ["dg","dga","sg"].includes(prof?.poste);
-// Chefs d'équipe : un colonel gère les membres de son unité, la Direction IGFIM gère l'IGFIM (grades en dessous du sien)
+const isA = () => isSA() || ["webadmin","dg","dga","sg"].includes(prof?.poste);
+// Chefs d'équipe : un colonel gère les membres de son unité
 const isCol = () => prof?.poste === "colonel" && !!prof.unite;
-const isDirIG = () => prof?.poste === "igfim_dir";
-const isGest = () => isA() || isCol() || isDirIG();
-const rangSous = (k, nom) => k !== "igfim_dir" || grp(k).rangs.findIndex(r => r[1] === nom) > rangIdx(prof);
+const isGest = () => isA() || isCol();
+const rangSous = () => true;
 // ce que je peux attribuer : poste, grade, unité
-const posteOk = k => isA() || (isCol() && k === "membre") || (isDirIG() && ["cerbere","sphinx"].includes(k)) || (isDirIG() && k === "igfim_dir" && rangIdx(prof) < 2);
+const posteOk = k => (isA() && (k !== "webadmin" || isSA())) || (isCol() && k === "membre");
 const rangOk = (k, nom) => isA() || rangSous(k, nom);
 const uniteOk = u => isA() || !isCol() || u === prof.unite;
 const canTouch = m => isSA() || (!m.admin && m.discord_id !== myId && (isA()
-  || (isCol() && m.poste === "membre" && m.unite === prof.unite)
-  || (isDirIG() && (["cerbere","sphinx"].includes(m.poste) || (m.poste === "igfim_dir" && rangIdx(m) > rangIdx(prof))))));
-// formulaires : DG/DGA/SG tout ; colonel ceux de son unité ; Direction IGFIM ceux de l'IGFIM
-const divsForm = () => isA() ? ["", ...DIV.map(d => d.id)] : isCol() ? [prof.unite] : isDirIG() ? ["igfim"] : [];
+  || (isCol() && m.poste === "membre" && m.unite === prof.unite)));
+// formulaires : direction et admin web tout ; colonel ceux de son unité
+const divsForm = () => isA() ? ["", ...DIV.map(d => d.id)] : isCol() ? [prof.unite] : [];
 const canForm = f => divsForm().includes(f?.division ?? "");
 
 /* ---------- Navigation ---------- */
@@ -701,8 +693,7 @@ function traiter(f, r, statut) {
   const txt = mpOnly ? "Le bot enverra ce message en privé au compte Discord qui a rempli le formulaire."
     : canMP ? "Choisis ce que le bot doit faire en plus." : "Cette réponse a été envoyée avant la mise à jour : le compte Discord n'est pas connu, pas de MP possible.";
   const extra = `${statut === "refuse" ? `<label class="f" for="refM">Motif (facultatif)</label><input type="text" id="refM" maxlength="300">` : ""}
-    ${statut === "accepte" && div && canMP ? `<label class="chk opt"><input type="checkbox" id="tRoles" checked> <span><b>Donner les rôles de l'académie ${esc(formDiv(f))}</b><small>S'il n'est pas encore sur le serveur de l'académie, il reçoit une invitation en MP et ses rôles à son arrivée.</small></span></label>
-      ${div === "igfim" ? `<label class="f" for="tFil">Filière</label><select id="tFil"><option value="cerbere">Cellule Cerbère</option><option value="sphinx">Cellule Sphinx</option></select>` : ""}` : ""}
+    ${statut === "accepte" && div && canMP ? `<label class="chk opt"><input type="checkbox" id="tRoles" checked> <span><b>Donner les rôles de l'académie ${esc(formDiv(f))}</b><small>S'il n'est pas encore sur le serveur de l'académie, il reçoit une invitation en MP et ses rôles à son arrivée.</small></span></label>` : ""}
     ${canMP ? `${mpOnly ? "" : `<label class="chk opt"><input type="checkbox" id="tMp" checked> <span><b>Envoyer un MP au candidat</b><small>Au compte Discord connecté au site quand il a répondu${r.auteur_nom ? " (" + esc(r.auteur_nom) + ")" : ""}.</small></span></label>`}
       <div id="tMsgBox"><label class="f" for="tMsg">Message</label><textarea id="tMsg" maxlength="1500" style="min-height:150px">${esc(fill(tpl, { ...vars }))}</textarea></div>` : ""}`;
   ask(head, txt, async () => {
