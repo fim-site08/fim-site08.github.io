@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700&family=Roboto+Mono:wght@500&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <link rel="icon" href="favicon.png">
 </head>
 <body>
@@ -19,13 +19,18 @@
   <a href="#accueil" class="brand"><img class="logo" src="logos/fim.png" alt="" width="44" height="44"><span><b>FIM · Site-08</b><small>Forces d'Intervention Mobiles</small></span></a>
   <nav id="nav" aria-label="Navigation">
     <span class="navlbl">Site</span>
-    <a href="#accueil" data-r="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
-    <a href="#divisions" data-r="divisions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Divisions</a>
-    <a href="#recrutement" data-r="recrutement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Recrutement</a>
-    <a href="#equipe" data-r="equipe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Effectifs</a>
+    <a href="#accueil" data-r="accueil">Accueil</a>
+    <a href="#annonces" data-r="annonces">Annonces</a>
+    <a href="#divisions" data-r="divisions">Divisions</a>
+    <div class="subnav" id="navDivs"></div>
+    <a href="#recrutement" data-r="recrutement">Recrutement</a>
+    <a href="#conditions" data-r="conditions">Conditions</a>
+    <a href="#equipe" data-r="equipe">Effectifs</a>
     <span class="navlbl priv">Commandement</span>
-    <a href="#formulaires" data-r="formulaires" class="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Formulaires<span class="badge" id="repBadge" hidden></span></a>
-    <a href="#historique" data-r="historique" class="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</a>
+    <a href="#formulaires" data-r="formulaires" class="priv">Formulaires<span class="badge" id="repBadge" hidden></span></a>
+    <a href="#gequipe" data-r="gequipe" class="priv" id="navGEq" hidden>Équipe</a>
+    <a href="#grecru" data-r="grecru" class="priv" id="navGRe" hidden>Recrutement</a>
+    <a href="#historique" data-r="historique" class="priv">Historique</a>
   </nav>
   <div class="who" id="who"><a class="btn sm light" href="#connexion">Espace FIM</a></div>
 </aside>
@@ -42,40 +47,41 @@
 <section class="view" id="v-accueil">
   <div class="hero"><div class="wrap">
     <h1>Forces d'Intervention Mobiles</h1>
-    <p class="lead">Site officiel des Forces d'Intervention Mobiles du Site-08. Tu y trouves les divisions, les recrutements en cours et les annonces du commandement.</p>
-    <div class="row mt"><a class="btn p" href="#divisions">Découvrir les divisions</a><a class="btn light" href="#recrutement">Rejoindre la FIM</a></div>
-  </div>
-  <div class="wrap"><div class="hero-grid" id="heroGrid"></div></div></div>
-  <div class="strip"><div class="wrap" id="recStrip"></div></div>
-  <div class="formsbar" id="homeForms" hidden></div>
+    <p class="lead">Site des FIM du Site-08 : divisions, recrutements et annonces.</p>
+    <div class="row mt"><a class="btn p" href="#divisions">Les divisions</a><a class="btn light" href="#recrutement">Recrutement</a></div>
+  </div></div>
+  <div class="wrap"><ul class="homeinfo" id="homeInfo"></ul></div>
+  <div hidden><div id="recStrip"></div><div id="homeForms"></div><div id="orgRow"></div></div>
+</section>
 
-  <div class="sec"><div class="wrap split">
-    <div>
-      <h2>Annonces</h2>
-      <p class="sub">Les dernières infos du commandement et des divisions.</p>
-    </div>
-    <div>
-      <div id="annonces"><div class="empty">Chargement…</div></div>
-      <form id="annForm" class="panel mt" hidden>
+<!-- ============ ANNONCES ============ -->
+<section class="view" id="v-annonces">
+  <div class="pagehead"><div class="wrap">
+    <h1>Annonces</h1>
+    <p class="lead">Les infos du commandement et des divisions.</p>
+  </div></div>
+  <div class="sec"><div class="wrap narrow2">
+    <div class="row" id="annNewRow" hidden><button class="btn sm light" type="button" id="annNew">Nouvelle annonce</button></div>
+    <form id="annForm" class="panel mt" hidden>
         <h3 class="h-sm">Publier une annonce</h3>
         <label class="f" for="aTitre">Titre</label><input type="text" id="aTitre" required maxlength="80">
         <label class="f" for="aDiv">Émetteur</label><select id="aDiv"></select>
         <label class="f" for="aTxt">Texte</label><textarea id="aTxt" required maxlength="1500"></textarea>
         <div class="row mt"><button class="btn p" type="submit">Publier</button></div>
       </form>
-    </div>
+    <div id="annonces" class="mt"><div class="empty">Chargement…</div></div>
   </div></div>
-
-  <div hidden><div id="orgRow"></div></div>
 </section>
 
 <!-- ============ DIVISIONS ============ -->
 <section class="view" id="v-divisions">
   <div class="pagehead"><div class="wrap">
-    <h1>Les divisions</h1>
-    <p class="lead">Les 4 divisions de la FIM du Site-08 et leur rôle.</p>
+    <h1>Divisions</h1>
+    <p class="lead">Les 4 divisions de la FIM du Site-08.</p>
   </div></div>
-  <div class="wrap jump" id="divJump"></div>
+  <div class="sec" id="divIndex"><div class="wrap narrow2"><div class="hero-grid" id="heroGrid"></div></div></div>
+  <div class="wrap back" id="divBack" hidden><a href="#divisions">← Toutes les divisions</a></div>
+  <div class="wrap jump" id="divJump" hidden></div>
   <div id="divList"></div>
 </section>
 
@@ -83,38 +89,30 @@
 <section class="view" id="v-recrutement">
   <div class="pagehead"><div class="wrap">
     <h1>Recrutement</h1>
-    <p class="lead">Chaque division recrute de son côté. Voici lesquelles sont ouvertes en ce moment.</p>
+    <p class="lead">Les divisions qui recrutent en ce moment.</p>
   </div></div>
-  <div class="sec"><div class="wrap">
+  <div class="sec"><div class="wrap narrow2">
     <div class="recgrid" id="recGrid"></div>
+    <div id="pubFormsSec" hidden><h2 class="h-md mt2">Formulaires ouverts</h2><div id="pubForms"></div></div>
   </div></div>
-  <div class="sec alt" id="pubFormsSec" hidden><div class="wrap split">
-    <div><h2>Formulaires</h2><p class="sub">Les formulaires actuellement ouverts.</p></div>
-    <div id="pubForms"></div>
+</section>
+
+<!-- ============ CONDITIONS ============ -->
+<section class="view" id="v-conditions">
+  <div class="pagehead"><div class="wrap">
+    <h1>Conditions</h1>
+    <p class="lead">Ce qu'il faut pour rejoindre la FIM, et comment ça se passe.</p>
   </div></div>
-  <div class="sec"><div class="wrap cols2">
-    <div>
-      <h2 class="h-md">Conditions générales</h2>
-      <div id="rCond" class="prose"></div>
-    </div>
-    <div>
-      <h2 class="h-md">Comment ça se passe</h2>
-      <ol class="steps">
+  <div class="sec"><div class="wrap narrow2">
+    <h2 class="h-md">Conditions</h2>
+    <div id="rCond" class="prose"></div>
+    <h2 class="h-md mt2">Déroulement</h2>
+    <ol class="steps">
         <li>Tu postules auprès de la division qui t'intéresse, pendant qu'elle recrute.</li>
         <li>Si ta candidature est retenue, la division te contacte sur Discord.</li>
         <li>Tu passes la formation propre à la division.</li>
         <li>En cas de réussite, tu rejoins officiellement la FIM du Site-08.</li>
       </ol>
-    </div>
-  </div></div>
-  <div class="sec alt" id="rAdmin" hidden><div class="wrap">
-    <h2 class="h-md">Gérer le recrutement</h2>
-    <p class="sub">Pour chaque division : ouvert ou fermé, lien du bouton « Postuler » (un formulaire du site ou un lien externe) et un court message.</p>
-    <form id="rForm" class="panel">
-      <div id="rRows"></div>
-      <label class="f" for="rCondIn">Conditions générales (une par ligne)</label><textarea id="rCondIn" maxlength="1200" style="min-height:110px"></textarea>
-      <div class="row mt"><button class="btn p" type="submit">Enregistrer</button><span class="note" id="rSaved"></span></div>
-    </form>
   </div></div>
 </section>
 
@@ -122,12 +120,19 @@
 <section class="view" id="v-equipe">
   <div class="pagehead"><div class="wrap">
     <h1>Effectifs</h1>
-    <p class="lead">La direction, les colonels et les membres de chaque division.</p>
+    <p class="lead">La direction, les colonels et les membres.</p>
+  </div></div>
+  <div class="sec"><div class="wrap narrow2"><div id="team"><div class="empty">Chargement…</div></div></div></div>
+</section>
+
+<!-- ============ GESTION ÉQUIPE (privé) ============ -->
+<section class="view" id="v-gequipe">
+  <div class="pagehead"><div class="wrap">
+    <h1>Gestion de l'équipe</h1>
+    <p class="lead">Ajouter, modifier ou retirer un membre.</p>
   </div></div>
   <div class="sec"><div class="wrap">
-    <div id="team"><div class="empty">Chargement…</div></div>
-    <div id="teamAdmin" hidden>
-      <h2 class="h-md mt2">Gérer l'équipe</h2>
+    <div id="teamAdmin">
       <p class="sub">Ajoute un membre avec son ID Discord, son poste et son grade. La direction de la FIM gère tout le monde, un colonel gère les membres de son unité.</p>
       <form id="teamForm" class="panel tform">
         <div><label class="f" for="tId">ID Discord</label><input type="text" id="tId" required inputmode="numeric" pattern="[0-9]{15,21}" maxlength="21" placeholder="123456789012345678"></div>
@@ -140,6 +145,21 @@
       <div class="panel flush mt"><div class="scroll"><table class="tbl stack" id="mTable"></table></div></div>
     </div>
   </div></div>
+</section>
+
+<!-- ============ GESTION RECRUTEMENT (privé) ============ -->
+<section class="view" id="v-grecru">
+  <div class="pagehead"><div class="wrap">
+    <h1>Gestion du recrutement</h1>
+    <p class="lead">Ouvrir ou fermer chaque division et modifier les conditions.</p>
+  </div></div>
+  <div class="sec"><div class="wrap"><div id="rAdmin">
+    <form id="rForm" class="panel">
+      <div id="rRows"></div>
+      <label class="f" for="rCondIn">Conditions générales (une par ligne)</label><textarea id="rCondIn" maxlength="1200" style="min-height:110px"></textarea>
+      <div class="row mt"><button class="btn p" type="submit">Enregistrer</button><span class="note" id="rSaved"></span></div>
+    </form>
+  </div></div></div>
 </section>
 
 <!-- ============ CONNEXION ============ -->
@@ -221,6 +241,6 @@
 </div></div>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script type="module" src="app.js?v=10"></script>
+<script type="module" src="app.js?v=12"></script>
 </body>
 </html>

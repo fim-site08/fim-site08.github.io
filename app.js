@@ -56,7 +56,8 @@ function champsPoste(k, m = {}, id = "") {
   return h;
 }
 const divOf = id => DIV.find(d => d.id === id);
-const PRIV = ["formulaires", "historique"];
+const PRIV = ["formulaires", "historique", "gequipe", "grecru"];
+const PUB = ["accueil","annonces","divisions","recrutement","conditions","equipe"];
 const DEF_COND = ["Avoir un compte Roblox de plus de 100 jours", "Être sérieux, respectueux et disponible", "Connaître les bases du RP Fondation SCP", "Respecter le règlement du serveur et la hiérarchie"];
 
 /* ---------- Outils ---------- */
@@ -111,17 +112,21 @@ function route() {
   const next = sessionStorage.getItem("fimNext");
   if (next) { sessionStorage.removeItem("fimNext"); if (next !== r) { location.hash = next; return; } }
   if (r.startsWith("form-")) { const id = r.slice(5); if (id !== curForm) pfSig = ""; curForm = id; show("form"); renderPublicForm(); return; }
-  if (r.startsWith("div-")) { show("divisions"); const el = $(r); if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 30); return; }
-  if (!["accueil","divisions","recrutement","equipe","connexion","attente",...PRIV].includes(r)) r = "accueil";
+  if (r.startsWith("div-") && $(r)) { show("divisions", r); return; }
+  if (![...PUB,"connexion","attente",...PRIV].includes(r)) r = "accueil";
   if (PRIV.includes(r) && !isF()) r = me ? "attente" : "connexion";
+  if ((r === "gequipe" && !isGest()) || (r === "grecru" && !isA())) r = "formulaires";
   if (r === "connexion" && me) r = isF() ? "formulaires" : "accueil";
   if (r === "attente" && !me) r = "connexion";
   show(r);
 }
-function show(r) {
+function show(r, sub) {
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + r));
-  document.querySelectorAll("nav a").forEach(a => { if (a.dataset.r === r) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
-  if (typeof renderBlocs === "function" && $("txFab")) $("txFab").hidden = !isA() || !["accueil","divisions","recrutement","equipe"].includes(r);
+  const cur = sub || r;
+  document.querySelectorAll("nav a").forEach(a => { if (a.dataset.r === cur) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  if (r === "divisions") { document.querySelectorAll(".dsec").forEach(d => d.hidden = d.id !== sub); $("divIndex").hidden = !!sub; $("divBack").hidden = !sub;
+    document.querySelector("#v-divisions .pagehead").hidden = !!sub; }
+  if ($("txFab")) $("txFab").hidden = !isA() || !PUB.includes(r);
   document.body.classList.remove("menu"); $("burger")?.setAttribute("aria-expanded", "false");
   window.scrollTo(0, 0);
 }
@@ -133,6 +138,7 @@ $("scrim").onclick = () => { document.body.classList.remove("menu"); $("burger")
 function renderStatic() {
   $("heroGrid").innerHTML = DIV.map(d => `<a class="dcard" href="#div-${d.id}">${logoHTML(d)}<span class="dc-t"><b>${esc(d.nom)}</b><span>${esc(d.court)}</span></span><span class="dc-s" id="hs-${d.id}"></span></a>`).join("");
   $("orgRow").innerHTML = DIV.map(d => `<a href="#div-${d.id}">${logoHTML(d, "md")}<b>${esc(d.nom)}</b><span>${esc(d.court)}</span></a>`).join("");
+  $("navDivs").innerHTML = DIV.map(d => `<a href="#div-${d.id}" data-r="div-${d.id}">${esc(d.nom)}</a>`).join("");
   $("divJump").innerHTML = DIV.map(d => `<a class="btn sm light" href="#div-${d.id}">${esc(d.nom)}</a>`).join("");
   $("divList").innerHTML = DIV.map(d => `<section class="dsec" id="div-${d.id}"><div class="wrap dsec-in">
     <div>${logoHTML(d, "xl")}</div>
@@ -178,7 +184,8 @@ async function setUser(u) {
 }
 function renderWho() {
   document.body.classList.toggle("auth", isF()); if (!isA()) editTx = false; renderBlocs();
-  $("rAdmin").hidden = !isA(); $("annForm").hidden = !isA(); $("teamAdmin").hidden = !isGest(); $("fNew").hidden = !divsForm().length;
+  $("rAdmin").hidden = !isA(); $("annNewRow").hidden = !isA(); if (!isA()) $("annForm").hidden = true;
+  $("navGEq").hidden = !isGest(); $("navGRe").hidden = !isA(); $("teamAdmin").hidden = !isGest(); $("fNew").hidden = !divsForm().length;
   const pk = POSTES.filter(([k]) => posteOk(k)); $("tPoste").innerHTML = pk.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("");
   if (pk.length) $("tChamps").innerHTML = champsPoste(pk[0][0], defauts(pk[0][0]));
   if (!me) { $("who").innerHTML = `<a class="btn sm light" href="#connexion">Espace FIM</a>`; return; }
@@ -227,7 +234,7 @@ function postuler(d, cls = "btn sm p") {
   return `<a class="${cls}" href="${esc(r.lien)}"${r.lien.startsWith(location.origin) ? "" : ' target="_blank" rel="noopener"'}>Postuler à ${esc(d.nom)}</a>`;
 }
 function renderRecru() {
-  if (R == null) return;
+  if (R == null) return; renderHome();
   const open = DIV.filter(d => isOpen(d.id));
   $("recStrip").innerHTML = `<b>Recrutements</b>` + DIV.map(d => `<a class="pill ${isOpen(d.id) ? "open" : ""}" href="#div-${d.id}"><i></i>${esc(d.nom)} · ${isOpen(d.id) ? "ouvert" : "fermé"}</a>`).join("")
     + (open.length ? `<a class="btn sm p" href="#recrutement" style="margin-left:auto">Postuler</a>` : "");
@@ -267,7 +274,7 @@ $("rForm").onsubmit = async e => { e.preventDefault(); if (!isA()) return;
 };
 
 /* ---------- Annonces ---------- */
-function renderAnn() {
+function renderAnn() { renderHome();
   if (!sb) { $("annonces").innerHTML = `<div class="empty">Aucune annonce.</div>`; return; }
   $("annonces").innerHTML = A.length ? A.map(a => `<article class="ann"><h3>${esc(a.titre)}</h3><time><span class="divtag">${esc(a.division ? divOf(a.division)?.nom || "" : "Haut Commandement")}</span>${esc(fmt(a.at))}${a.par_nom ? " · " + esc(a.par_nom) : ""}</time><p>${esc(a.texte)}</p>${isA() ? `<div class="row"><button class="btn ghost sm" type="button" data-ann="${esc(a.id)}">Supprimer</button></div>` : ""}</article>`).join("") : `<div class="empty">Aucune annonce pour le moment.</div>`;
 }
@@ -275,8 +282,18 @@ $("annForm").onsubmit = async e => { e.preventDefault(); if (!isA()) return;
   const titre = $("aTitre").value.trim(), texte = $("aTxt").value.trim(), division = $("aDiv").value; if (!titre || !texte) return;
   const { error } = await sb.from("fim_annonces").insert({ titre, texte, division, par_nom: prof.nom });
   if (error) { banner("Publication impossible."); return; }
-  $("aTitre").value = ""; $("aTxt").value = ""; loaders.annonces(); log(`a publié l'annonce « ${titre} »`);
+  $("aTitre").value = ""; $("aTxt").value = ""; $("annForm").hidden = true; loaders.annonces(); log(`a publié l'annonce « ${titre} »`);
 };
+$("annNew").onclick = () => { $("annForm").hidden = !$("annForm").hidden; if (!$("annForm").hidden) $("aTitre").focus(); };
+// Accueil : juste l'essentiel
+function renderHome() {
+  const open = DIV.filter(d => isOpen(d.id)), forms = Fm.filter(f => f.ouvert), last = A[0];
+  $("homeInfo").innerHTML = [
+    `<li><span>Recrutement</span><a href="#recrutement">${open.length ? esc(open.map(d => d.nom).join(", ")) + (open.length > 1 ? " recrutent" : " recrute") : "Aucune division ne recrute pour le moment"}</a></li>`,
+    forms.length ? `<li><span>Formulaire${forms.length > 1 ? "s" : ""}</span><a href="#form-${esc(forms[0].id)}">${esc(forms[0].titre)}${forms.length > 1 ? ` et ${forms.length - 1} autre${forms.length > 2 ? "s" : ""}` : ""}</a></li>` : "",
+    last ? `<li><span>Dernière annonce</span><a href="#annonces">${esc(last.titre)}</a></li>` : ""
+  ].join("");
+}
 $("annonces").onclick = e => { const b = e.target.closest("[data-ann]"); if (!b || !isA()) return;
   ask("Supprimer cette annonce ?", "Elle ne sera plus visible sur le site.", async () => { await sb.from("fim_annonces").delete().eq("id", b.dataset.ann); loaders.annonces(); }, "", "Supprimer"); };
 
@@ -401,7 +418,7 @@ function readDraft(id) { try { return JSON.parse(localStorage.getItem(draftKey(i
 function saveDraft() { const form = $("pf"); if (!form) return; const fd = new FormData(form), d = { _page: pfPage };
   for (const k of new Set(fd.keys())) if (k !== "site_web") { const v = fd.getAll(k); d[k] = v.length > 1 || form.querySelector(`input[type=checkbox][name="${CSS.escape(k)}"]`) ? v : v[0]; }
   try { localStorage.setItem(draftKey(curForm), JSON.stringify(d)); } catch {} }
-function renderPubForms() {
+function renderPubForms() { renderHome();
   const open = Fm.filter(f => f.ouvert);
   $("homeForms").hidden = !open.length; $("pubFormsSec").hidden = !open.length;
   $("homeForms").innerHTML = open.length ? `<div class="wrap"><span>Formulaire${open.length > 1 ? "s" : ""} ouvert${open.length > 1 ? "s" : ""} :</span>${open.map(f => `<a class="btn sm light" href="#form-${esc(f.id)}">${esc(f.titre)}</a>`).join("")}</div>` : "";
@@ -718,7 +735,7 @@ function traiter(f, r, statut) {
 }
 
 /* ---------- Textes libres sur les pages (direction / admins) ---------- */
-const PAGES_TX = ["accueil", "divisions", "recrutement", "equipe"];
+const PAGES_TX = ["accueil", "annonces", "divisions", "recrutement", "conditions", "equipe"];
 const TX_STYLES = [["normal","Normal"],["encadre","Encadré"],["important","Important"]];
 let editTx = false, txEdit = null;
 function initSlots() {
