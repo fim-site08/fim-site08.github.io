@@ -91,8 +91,12 @@ let M = [], E = [], A = [], J = [], TX = [], R = null, Fm = [], Rp = [], fmLoade
 // une personne peut avoir plusieurs postes (une ligne par poste) : ses droits = la somme de ses postes
 const aPoste = L => mine.some(r => L.includes(r.poste));
 const colUnites = () => mine.filter(r => r.poste === "colonel" && r.unite).map(r => r.unite);
-const isF = () => mine.some(r => r.admin) || aPoste(["webadmin","dg","dga","sg","colonel"]);
-const isSA = () => mine.some(r => r.admin);
+// Propriétaire du site : accès total même sans poste dans l'équipe (vérifié aussi côté base de données)
+const PROPRIO = "1473969413886709770";
+const isOwner = () => !!myId && myId === PROPRIO;
+const myName = () => prof?.nom || me?.user_metadata?.custom_claims?.global_name || me?.user_metadata?.full_name || "Administrateur";
+const isF = () => isOwner() || mine.some(r => r.admin) || aPoste(["webadmin","dg","dga","sg","colonel"]);
+const isSA = () => isOwner() || mine.some(r => r.admin);
 const isA = () => isSA() || aPoste(["webadmin","dg","dga","sg"]);
 // Chefs d'équipe : un colonel gère les membres de son unité
 const isCol = () => colUnites().length > 0;
@@ -197,7 +201,7 @@ function renderWho() {
   if (pk.length) $("tChamps").innerHTML = champsPoste(pk[0][0], defauts(pk[0][0]));
   if (!me) { $("who").innerHTML = `<a class="btn sm light" href="#connexion">Espace FIM</a>`; return; }
   const name = prof?.nom || me.user_metadata?.full_name || "Connecté";
-  $("who").innerHTML = `${avatarHTML(me.user_metadata?.avatar_url, name, "who-av")}<span>${esc(name)}${prof ? " · " + esc(mine.map(titre).join(" / ")) : ""}</span><button class="btn sm light" type="button" id="logout">Déconnexion</button>`;
+  $("who").innerHTML = `${avatarHTML(me.user_metadata?.avatar_url, name, "who-av")}<span>${esc(name)}${prof ? " · " + esc(mine.map(titre).join(" / ")) : isOwner() ? " · Administrateur du site" : ""}</span><button class="btn sm light" type="button" id="logout">Déconnexion</button>`;
   $("logout").onclick = logout;
 }
 
@@ -230,7 +234,7 @@ function onChange(p) {
   if (t === "fim_bot_actions" && p.eventType === "UPDATE" && n.statut === "erreur" && n.par === myId) toast("Le bot n'a pas pu tout faire : " + (n.resultat || "erreur"), true);
 }
 function toast(txt, bad) { const el = document.createElement("div"); el.className = "toast" + (bad ? " bad" : ""); el.textContent = txt; $("toasts").append(el); setTimeout(() => el.classList.add("out"), 5200); setTimeout(() => el.remove(), 5600); }
-async function log(texte) { try { await sb.from("fim_journal").insert({ texte, par: myId, par_nom: prof?.nom || "" }); } catch {} }
+async function log(texte) { try { await sb.from("fim_journal").insert({ texte, par: myId, par_nom: myName() }); } catch {} }
 
 /* ---------- Recrutement par division ---------- */
 const recOf = id => (R?.divisions || {})[id] || {};
@@ -272,7 +276,7 @@ $("rForm").onsubmit = async e => { e.preventDefault(); if (!isA()) return;
     divisions[d.id] = { ouvert: document.querySelector(`[data-ro="${d.id}"]`).checked, lien, message: document.querySelector(`[data-rm="${d.id}"]`).value.trim() };
   }
   const before = R?.divisions || {};
-  const data = { divisions, conditions: $("rCondIn").value.trim(), majPar: prof.nom };
+  const data = { divisions, conditions: $("rCondIn").value.trim(), majPar: myName() };
   const { error } = await sb.from("fim_site").upsert({ id: "recrutement", data, updated_at: new Date().toISOString() });
   if (error) { $("rSaved").textContent = "Échec de l'enregistrement."; return; }
   $("rSaved").textContent = "Enregistré."; R = data; renderRecru();
@@ -287,7 +291,7 @@ function renderAnn() { renderHome();
 }
 $("annForm").onsubmit = async e => { e.preventDefault(); if (!isA()) return;
   const titre = $("aTitre").value.trim(), texte = $("aTxt").value.trim(), division = $("aDiv").value; if (!titre || !texte) return;
-  const { error } = await sb.from("fim_annonces").insert({ titre, texte, division, par_nom: prof.nom });
+  const { error } = await sb.from("fim_annonces").insert({ titre, texte, division, par_nom: myName() });
   if (error) { banner("Publication impossible."); return; }
   $("aTitre").value = ""; $("aTxt").value = ""; $("annForm").hidden = true; loaders.annonces(); log(`a publié l'annonce « ${titre} »`);
 };
@@ -675,7 +679,7 @@ $("fMain").addEventListener("click", async e => {
       const row = { titre: e2.titre.trim(), description: e2.description.trim(), division: e2.division || "", questions: Q.map(clean), reglages };
       mySave = Date.now();
       const res = e2.id ? await sb.from("fim_formulaires").update(row).eq("id", e2.id).select().single()
-                        : await sb.from("fim_formulaires").insert({ ...row, ouvert: false, cree_par: myId, cree_nom: prof.nom }).select().single();
+                        : await sb.from("fim_formulaires").insert({ ...row, ouvert: false, cree_par: myId, cree_nom: myName() }).select().single();
       if (res.error) return msg(res.error.message?.includes("reglages") ? "Lance d'abord maj-formulaires.sql dans Supabase." : "Enregistrement impossible (droits requis).");
       try { localStorage.removeItem(builderKey(e2.id)); } catch {}
       log(e2.id ? `a modifié le formulaire « ${row.titre} »` : `a créé le formulaire « ${row.titre} »`);
@@ -732,12 +736,12 @@ function traiter(f, r, statut) {
     let message = ($("tMsg")?.value || "").replace("{motif}", motif ? `\nMotif : ${motif}` : "").trim();
     if (mp && !message) throw new Error("Le message est vide.");
     if (!mpOnly) {
-      const { error } = await sb.from("fim_reponses").update({ statut, traite_par: myId, traite_nom: prof.nom, traite_at: new Date().toISOString(), ...(statut === "refuse" ? { motif } : {}) }).eq("id", r.id);
+      const { error } = await sb.from("fim_reponses").update({ statut, traite_par: myId, traite_nom: myName(), traite_at: new Date().toISOString(), ...(statut === "refuse" ? { motif } : {}) }).eq("id", r.id);
       if (error) throw error;
       log(`${{ accepte: "a accepté", refuse: "a refusé", traite: "a traité" }[statut]} ${who} (« ${f.titre} »)`);
     }
     if (mp || roles) {
-      const { error } = await sb.from("fim_bot_actions").insert({ reponse: r.id, cible: r.auteur_id, mp, message: mp ? message.slice(0, 1800) : "", roles, division: roles ? div : "", filiere: roles ? fil : "", par: myId, par_nom: prof.nom });
+      const { error } = await sb.from("fim_bot_actions").insert({ reponse: r.id, cible: r.auteur_id, mp, message: mp ? message.slice(0, 1800) : "", roles, division: roles ? div : "", filiere: roles ? fil : "", par: myId, par_nom: myName() });
       if (error) { banner("Statut enregistré, mais la demande au bot a échoué" + (error.message?.includes("fim_bot_actions") ? " : lance maj-formulaires.sql dans Supabase." : ".")); }
       else { log(`a demandé au bot : ${[roles ? "rôles académie" : "", mp ? "MP" : ""].filter(Boolean).join(" + ")} pour ${who}`); loaders.bot(); }
     }
