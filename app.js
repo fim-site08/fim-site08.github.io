@@ -34,13 +34,17 @@ const GROUPES = [
   { k: "sg",        label: "Secrétaire général",         seul: "Secrétaire général" },
   { k: "webadmin",  label: "Plateformes web",            seul: "Administrateur des plateformes web", sous: "Sites et bots" },
   { k: "colonel",   label: "Colonels", seul: "Colonel", unite: true },
-  { k: "membre",    label: "Membres d'unité", unite: true, libre: "Opérateur" }
+  { k: "membre",    label: "Membres d'unité", unite: true, rangs: [
+    ["LTN-C","Lieutenant-Colonel","Officiers supérieurs"],["CMD","Commandant","Officiers supérieurs"],
+    ["CPT","Capitaine","Officiers subalternes"],["LTN","Lieutenant","Officiers subalternes"],["S-LTN","Sous-Lieutenant","Officiers subalternes"],
+    ["MJR","Major","Sous-officiers"],["ADJ-C","Adjudant-Chef","Sous-officiers"],["ADJ","Adjudant","Sous-officiers"],["SGT-C","Sergent-Chef","Sous-officiers"],["SGT","Sergent","Sous-officiers"],
+    ["CPL-C","Caporal-Chef","Hommes du rang"],["CPL","Caporal","Hommes du rang"],["1CL","Soldat de 1re classe","Hommes du rang"],["2CL","Soldat de 2e classe","Hommes du rang"]] }
 ];
 const POSTES = GROUPES.map(g => [g.k, g.label]);
 const grp = k => GROUPES.find(g => g.k === k);
 const posteLabel = k => grp(k)?.label || k;
 const uniteNom = u => (UNITES.find(x => x[0] === u) || ["", ""])[1];
-const rangIdx = m => { const g = grp(m.poste); return g?.rangs ? Math.max(0, g.rangs.findIndex(r => r[1] === m.rang)) : 0; };
+const rangIdx = m => { const g = grp(m.poste); if (!g?.rangs) return 0; const i = g.rangs.findIndex(r => r[1] === m.rang); return i < 0 ? g.rangs.length : i; };
 const rangAbbr = m => { const r = grp(m.poste)?.rangs?.find(r => r[1] === m.rang); return r ? r[0] : ""; };
 // Titre affiché sous le nom
 const titre = m => { const g = grp(m.poste); if (!g) return m.rang;
@@ -50,7 +54,7 @@ const titre = m => { const g = grp(m.poste); if (!g) return m.rang;
 function champsPoste(k, m = {}, id = "") {
   const g = grp(k), a = id ? ` data-id="${esc(id)}"` : "";
   let h = "";
-  if (g?.rangs) h += `<select class="fx-rang"${a} aria-label="Grade">${g.rangs.filter(([, n]) => rangOk(k, n) || m.rang === n).map(([ab, n]) => `<option value="${esc(n)}" ${m.rang === n ? "selected" : ""}>${esc(ab)} · ${esc(n)}</option>`).join("")}</select>`;
+  if (g?.rangs) h += `<select class="fx-rang"${a} aria-label="Grade">${(m.rang && !g.rangs.some(r => r[1] === m.rang) ? [["", m.rang], ...g.rangs] : g.rangs).filter(([, n]) => rangOk(k, n) || m.rang === n).map(([ab, n]) => `<option value="${esc(n)}" ${m.rang === n ? "selected" : ""}>${ab ? esc(ab) + " · " : ""}${esc(n)}</option>`).join("")}</select>`;
   else if (g?.libre) h += `<input type="text" class="fx-rang"${a} maxlength="40" value="${esc(m.rang ?? g.libre)}" placeholder="${esc(g.libre)}" aria-label="Grade">`;
   if (g?.unite) h += `<select class="fx-unite"${a} aria-label="Unité">${UNITES.filter(([u]) => uniteOk(u) || m.unite === u).map(([u, n]) => `<option value="${u}" ${m.unite === u ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
   return h;
@@ -306,7 +310,9 @@ function renderTeam() {
   const dir = top.flatMap(k => E.filter(m => m.poste === k).map(m => card(m, grp(k))));
   $("team").innerHTML = `<div class="tgroup"><h3>Direction de la FIM</h3><div class="tgrid">${dir.join("") || `<div class="empty">Aucun membre pour l'instant.</div>`}</div></div>` + GROUPES.filter(g => !top.includes(g.k)).map(g => {
     const L = E.filter(m => m.poste === g.k).sort((a, b) => rangIdx(a) - rangIdx(b) || (a.unite || "").localeCompare(b.unite || "") || ts(a.created_at) - ts(b.created_at));
-    const cards = L.length ? L.map(m => card(m, g)).join("")
+    let cat = "";
+    const cards = L.length ? L.map(m => { const c = g.rangs?.[rangIdx(m)]?.[2] || (g.rangs ? "Autres" : "");
+        const h = c && c !== cat && g.k === "membre" ? `<div class="tcat">${esc(c)}</div>` : ""; cat = c; return h + card(m, g); }).join("")
       : `<div class="empty">Aucun membre pour l'instant.</div>`;
     return `<div class="tgroup"><h3>${esc(g.label)}${g.sous ? ` <small>${esc(g.sous)}</small>` : ""} <small>${L.length}</small></h3><div class="tgrid">${cards}</div></div>`;
   }).join("");

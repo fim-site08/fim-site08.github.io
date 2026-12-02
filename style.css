@@ -593,3 +593,5 @@ body.auth nav .priv[hidden]{display:none!important}
 .ann{padding:18px 0}
 @media(max-width:600px){.homeinfo li{grid-template-columns:minmax(0,1fr);gap:2px}}
 .main .wrap{margin-left:0;margin-right:auto;max-width:1000px}.main .wrap.narrow2{max-width:860px}.main .wrap.narrow{max-width:700px}.foot .wrap{max-width:none}
+
+.tcat{grid-column:1/-1;font-size:12px;color:var(--dim);padding:14px 0 2px}
