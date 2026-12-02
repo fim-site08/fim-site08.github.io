@@ -7,36 +7,34 @@
 <meta name="description" content="Forces d'Intervention Mobiles du Site-08 : divisions, recrutement et annonces.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700&family=Roboto+Mono:wght@500&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=16">
 <link rel="icon" href="favicon.png">
 </head>
 <body>
 
-<div class="mbar"><a href="#accueil" class="brand"><img class="logo" src="logos/fim.png" alt="" width="34" height="34"><span>FIM <b>Site-08</b></span></a>
-  <button class="burger" type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
-<aside class="side" id="side">
-  <a href="#accueil" class="brand"><img class="logo" src="logos/fim.png" alt="" width="44" height="44"><span><b>FIM · Site-08</b><small>Forces d'Intervention Mobiles</small></span></a>
-  <nav id="nav" aria-label="Navigation">
-    <span class="navlbl">Site</span>
-    <a href="#accueil" data-r="accueil">Accueil</a>
-    <a href="#annonces" data-r="annonces">Annonces</a>
-    <a href="#divisions" data-r="divisions">Divisions</a>
-    <div class="subnav" id="navDivs"></div>
-    <a href="#recrutement" data-r="recrutement">Recrutement</a>
-    <a href="#conditions" data-r="conditions">Conditions</a>
-    <a href="#equipe" data-r="equipe">Effectifs</a>
-    <span class="navlbl priv">Commandement</span>
-    <a href="#formulaires" data-r="formulaires" class="priv">Formulaires<span class="badge" id="repBadge" hidden></span></a>
-    <a href="#gequipe" data-r="gequipe" class="priv" id="navGEq" hidden>Équipe</a>
-    <a href="#grecru" data-r="grecru" class="priv" id="navGRe" hidden>Recrutement</a>
-    <a href="#historique" data-r="historique" class="priv">Historique</a>
-  </nav>
-  <div class="who" id="who"><a class="btn sm light" href="#connexion">Espace FIM</a></div>
-</aside>
-<div class="scrim" id="scrim"></div>
-<div class="main">
-<div class="scip"><span>SCiPNET · Site-08</span><span><i></i>Connecté</span></div>
+<header class="hdr">
+  <div class="hdr-in">
+    <a href="#accueil" class="brand"><img class="logo" src="logos/fim.png" alt="" width="38" height="38"><span>FIM · Site<em>-08</em></span></a>
+    <nav id="nav" aria-label="Navigation">
+      <a href="#accueil" data-r="accueil">Accueil</a>
+      <a href="#annonces" data-r="annonces">Annonces</a>
+      <a href="#divisions" data-r="divisions">Divisions</a>
+      <a href="#recrutement" data-r="recrutement">Recrutement</a>
+      <a href="#equipe" data-r="equipe">Effectifs</a>
+      <span class="nav-sep priv" aria-hidden="true"></span>
+      <details class="cmd priv" id="cmdMenu"><summary>Commandement<span class="badge" id="repBadge" hidden></span></summary>
+        <div class="cmd-m">
+          <a href="#formulaires" data-r="formulaires">Formulaires</a>
+          <a href="#gequipe" data-r="gequipe" id="navGEq" hidden>Gestion de l'équipe</a>
+          <a href="#grecru" data-r="grecru" id="navGRe" hidden>Gestion du recrutement</a>
+          <a href="#historique" data-r="historique">Historique</a>
+        </div></details>
+    </nav>
+    <div class="who" id="who"><a class="btn sm light" href="#connexion">Espace FIM</a></div>
+  </div>
+</header>
+
 
 <div class="banner" id="banner" hidden><div id="bannerTxt"></div></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -45,11 +43,17 @@
 <main>
 <!-- ============ ACCUEIL ============ -->
 <section class="view" id="v-accueil">
-  <div class="hero"><div class="wrap">
-    <h1>Forces d'Intervention Mobiles</h1>
-    <p class="lead">Site des FIM du Site-08 : divisions, recrutements et annonces.</p>
-    <div class="row mt"><a class="btn p" href="#divisions">Les divisions</a><a class="btn light" href="#recrutement">Recrutement</a></div>
-  </div></div>
+  <div class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-txt">
+        <p class="kicker">Fondation SCP · Site-08</p>
+        <h1>Forces d'Intervention<br><em>Mobiles</em></h1>
+        <p class="lead">Le site des FIM du Site-08 : les divisions, les recrutements et les annonces du commandement.</p>
+        <div class="row"><a class="btn p" href="#divisions">Les divisions</a><a class="btn light" href="#recrutement">Recrutement</a></div>
+      </div>
+      <div class="hero-grid" id="heroGrid"></div>
+    </div>
+  </div>
   <div class="wrap"><ul class="homeinfo" id="homeInfo"></ul></div>
   <div hidden><div id="recStrip"></div><div id="homeForms"></div><div id="orgRow"></div></div>
 </section>
@@ -79,7 +83,7 @@
     <h1>Divisions</h1>
     <p class="lead">Les 4 divisions de la FIM du Site-08.</p>
   </div></div>
-  <div class="sec" id="divIndex"><div class="wrap narrow2"><div class="hero-grid" id="heroGrid"></div></div></div>
+  <div class="sec" id="divIndex"><div class="wrap narrow2"><div class="divlist" id="divIdx"></div></div></div>
   <div class="wrap back" id="divBack" hidden><a href="#divisions">← Toutes les divisions</a></div>
   <div class="wrap jump" id="divJump" hidden></div>
   <div id="divList"></div>
@@ -91,6 +95,7 @@
     <h1>Recrutement</h1>
     <p class="lead">Les divisions qui recrutent en ce moment.</p>
   </div></div>
+  <div class="wrap tabs"><a href="#recrutement" aria-current="page">Recrutement</a><a href="#conditions">Conditions</a></div>
   <div class="sec"><div class="wrap narrow2">
     <div class="recgrid" id="recGrid"></div>
     <div id="pubFormsSec" hidden><h2 class="h-md mt2">Formulaires ouverts</h2><div id="pubForms"></div></div>
@@ -103,6 +108,7 @@
     <h1>Conditions</h1>
     <p class="lead">Ce qu'il faut pour rejoindre la FIM, et comment ça se passe.</p>
   </div></div>
+  <div class="wrap tabs"><a href="#recrutement">Recrutement</a><a href="#conditions" aria-current="page">Conditions</a></div>
   <div class="sec"><div class="wrap narrow2">
     <h2 class="h-md">Conditions</h2>
     <div id="rCond" class="prose"></div>
@@ -133,10 +139,10 @@
   </div></div>
   <div class="sec"><div class="wrap">
     <div id="teamAdmin">
-      <p class="sub">Ajoute un membre avec son ID Discord, son poste et son grade. La direction de la FIM gère tout le monde, un colonel gère les membres de son unité.</p>
+      <p class="sub">Ajoute un membre avec son ID Discord, son poste et son grade. Pour donner un deuxième poste à quelqu'un, ajoute-le une nouvelle fois avec le même ID Discord : chaque poste a son propre matricule. La direction de la FIM gère tout le monde, un colonel gère les membres de son unité.</p>
       <form id="teamForm" class="panel tform">
         <div><label class="f" for="tId">ID Discord</label><input type="text" id="tId" required inputmode="numeric" pattern="[0-9]{15,21}" maxlength="21" placeholder="123456789012345678"></div>
-        <div><label class="f" for="tNom">Nom (RP)</label><input type="text" id="tNom" required maxlength="40"></div>
+        <div><label class="f" for="tNom">Matricule / nom RP</label><input type="text" id="tNom" required maxlength="40"></div>
         <div><label class="f" for="tPoste">Poste</label><select id="tPoste"></select></div>
         <div><label class="f">Grade / unité</label><div class="fx" id="tChamps"></div></div>
         <div class="row"><button class="btn p" type="submit">Ajouter</button></div>
@@ -233,7 +239,6 @@
   <span class="foot-l"><img src="logos/fim.png" alt="" width="28" height="28"><span>Forces d'Intervention Mobiles · Site-08</span></span>
   <span class="motto">Sécuriser. Contenir. Protéger.</span>
 </div></footer>
-</div>
 
 <div class="ov" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mT">
   <h3 id="mT"></h3><p id="mP"></p><div id="mX"></div>
@@ -241,6 +246,6 @@
 </div></div>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script type="module" src="app.js?v=13"></script>
+<script type="module" src="app.js?v=16"></script>
 </body>
 </html>

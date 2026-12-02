@@ -86,23 +86,26 @@ const sb = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { 
 if (!sb) banner("Le site n'est pas encore relié à Supabase : remplis le fichier supabase-config.js (voir GUIDE).");
 
 /* ---------- État ---------- */
-let me = null, myId = "", prof = null, mySave = 0, lastUid;
+let me = null, myId = "", prof = null, mine = [], mySave = 0, lastUid;
 let M = [], E = [], A = [], J = [], TX = [], R = null, Fm = [], Rp = [], fmLoaded = false, curForm = null, fSel = null, fEdit = null, fFilt = "attente";
-const isF = () => !!prof && (!!prof.admin || ["webadmin","dg","dga","sg","colonel"].includes(prof.poste));
-const isSA = () => !!prof?.admin;
-const isA = () => isSA() || ["webadmin","dg","dga","sg"].includes(prof?.poste);
+// une personne peut avoir plusieurs postes (une ligne par poste) : ses droits = la somme de ses postes
+const aPoste = L => mine.some(r => L.includes(r.poste));
+const colUnites = () => mine.filter(r => r.poste === "colonel" && r.unite).map(r => r.unite);
+const isF = () => mine.some(r => r.admin) || aPoste(["webadmin","dg","dga","sg","colonel"]);
+const isSA = () => mine.some(r => r.admin);
+const isA = () => isSA() || aPoste(["webadmin","dg","dga","sg"]);
 // Chefs d'équipe : un colonel gère les membres de son unité
-const isCol = () => prof?.poste === "colonel" && !!prof.unite;
+const isCol = () => colUnites().length > 0;
 const isGest = () => isA() || isCol();
 const rangSous = () => true;
 // ce que je peux attribuer : poste, grade, unité
 const posteOk = k => (isA() && (k !== "webadmin" || isSA())) || (isCol() && k === "membre");
 const rangOk = (k, nom) => isA() || rangSous(k, nom);
-const uniteOk = u => isA() || !isCol() || u === prof.unite;
+const uniteOk = u => isA() || !isCol() || colUnites().includes(u);
 const canTouch = m => isSA() || (!m.admin && m.discord_id !== myId && (isA()
-  || (isCol() && m.poste === "membre" && m.unite === prof.unite)));
+  || (isCol() && m.poste === "membre" && colUnites().includes(m.unite))));
 // formulaires : direction et admin web tout ; colonel ceux de son unité
-const divsForm = () => isA() ? ["", ...DIV.map(d => d.id)] : isCol() ? [prof.unite] : [];
+const divsForm = () => isA() ? ["", ...DIV.map(d => d.id)] : colUnites();
 const canForm = f => divsForm().includes(f?.division ?? "");
 
 /* ---------- Navigation ---------- */
@@ -131,18 +134,17 @@ function show(r, sub) {
   if (r === "divisions") { document.querySelectorAll(".dsec").forEach(d => d.hidden = d.id !== sub); $("divIndex").hidden = !!sub; $("divBack").hidden = !sub;
     document.querySelector("#v-divisions .pagehead").hidden = !!sub; }
   if ($("txFab")) $("txFab").hidden = !isA() || !PUB.includes(r);
-  document.body.classList.remove("menu"); $("burger")?.setAttribute("aria-expanded", "false");
+  if ($("cmdMenu")) { $("cmdMenu").open = false; $("cmdMenu").classList.toggle("cur", ["formulaires","gequipe","grecru","historique"].includes(r)); }
   window.scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
-$("burger").onclick = () => { const o = document.body.classList.toggle("menu"); $("burger").setAttribute("aria-expanded", o); };
-$("scrim").onclick = () => { document.body.classList.remove("menu"); $("burger").setAttribute("aria-expanded", "false"); };
+document.addEventListener("click", e => { const m = $("cmdMenu"); if (m?.open && !m.contains(e.target)) m.open = false; });
 
 /* ---------- Pages statiques construites depuis DIV ---------- */
 function renderStatic() {
-  $("heroGrid").innerHTML = DIV.map(d => `<a class="dcard" href="#div-${d.id}">${logoHTML(d)}<span class="dc-t"><b>${esc(d.nom)}</b><span>${esc(d.court)}</span></span><span class="dc-s" id="hs-${d.id}"></span></a>`).join("");
+  $("heroGrid").innerHTML = DIV.map(d => `<a href="#div-${d.id}">${logoHTML(d)}<span>${esc(d.nom)}</span></a>`).join("");
   $("orgRow").innerHTML = DIV.map(d => `<a href="#div-${d.id}">${logoHTML(d, "md")}<b>${esc(d.nom)}</b><span>${esc(d.court)}</span></a>`).join("");
-  $("navDivs").innerHTML = DIV.map(d => `<a href="#div-${d.id}" data-r="div-${d.id}">${esc(d.nom)}</a>`).join("");
+  $("divIdx").innerHTML = DIV.map(d => `<a class="dcard" href="#div-${d.id}">${logoHTML(d)}<span class="dc-t"><b>${esc(d.nom)}</b><span>${esc(d.court)}</span></span><span class="dc-s" id="hs-${d.id}"></span></a>`).join("");
   $("divJump").innerHTML = DIV.map(d => `<a class="btn sm light" href="#div-${d.id}">${esc(d.nom)}</a>`).join("");
   $("divList").innerHTML = DIV.map(d => `<section class="dsec" id="div-${d.id}"><div class="wrap dsec-in">
     <div>${logoHTML(d, "xl")}</div>
@@ -170,11 +172,12 @@ $("logout2").onclick = logout;
 $("copyId").onclick = async () => { try { await navigator.clipboard.writeText(myId); $("copyId").textContent = "Copié"; } catch { $("copyId").textContent = "Sélectionne-le"; } };
 function discordIdOf(u) { const i = (u?.identities || []).find(x => x.provider === "discord"); return i?.identity_data?.provider_id || i?.id || u?.user_metadata?.provider_id || ""; }
 async function setUser(u) {
-  me = u || null; myId = me ? discordIdOf(me) : ""; prof = null;
+  me = u || null; myId = me ? discordIdOf(me) : ""; prof = null; mine = [];
   if (me) {
-    const { data } = await sb.from("fim_membres").select("nom,poste,rang,unite,admin").eq("discord_id", myId).maybeSingle();
-    if (data) {
-      prof = data;
+    const { data } = await sb.from("fim_membres").select("nom,poste,rang,unite,admin").eq("discord_id", myId);
+    if (data?.length) {
+      const ord = p => GROUPES.findIndex(g => g.k === p);
+      mine = data.slice().sort((a, b) => ord(a.poste) - ord(b.poste) || rangIdx(a) - rangIdx(b)); prof = mine[0];
       const url = me.user_metadata?.avatar_url || "";
       if (okAvatar(url)) sb.rpc("fim_sync_avatar", { p_url: url }).then(() => loaders.equipe());
     }
@@ -194,7 +197,7 @@ function renderWho() {
   if (pk.length) $("tChamps").innerHTML = champsPoste(pk[0][0], defauts(pk[0][0]));
   if (!me) { $("who").innerHTML = `<a class="btn sm light" href="#connexion">Espace FIM</a>`; return; }
   const name = prof?.nom || me.user_metadata?.full_name || "Connecté";
-  $("who").innerHTML = `<div class="who-id">${avatarHTML(me.user_metadata?.avatar_url, name, "who-av")}<span><b>${esc(name)}</b>${prof ? `<small>${esc(titre(prof))}</small>` : ""}</span></div><button class="btn sm ghost" type="button" id="logout">Déconnexion</button>`;
+  $("who").innerHTML = `${avatarHTML(me.user_metadata?.avatar_url, name, "who-av")}<span>${esc(name)}${prof ? " · " + esc(mine.map(titre).join(" / ")) : ""}</span><button class="btn sm light" type="button" id="logout">Déconnexion</button>`;
   $("logout").onclick = logout;
 }
 
@@ -320,14 +323,16 @@ function renderTeam() {
   const order = p => GROUPES.findIndex(x => x.k === p);
   const L = M.filter(m => isA() || m.discord_id === myId || canTouch(m)).sort((a, b) => order(a.poste) - order(b.poste) || rangIdx(a) - rangIdx(b) || a.nom.localeCompare(b.nom));
   $("mTable").innerHTML = `<thead><tr><th>Nom</th><th>ID Discord</th><th>Poste</th><th>Grade / unité</th><th>Admin du site</th><th></th></tr></thead><tbody>${L.map(m => { const t = canTouch(m); return `<tr>
-    <td><span class="mrow">${avatarHTML(m.avatar, m.nom, "av sm")}<b>${esc(m.nom)}</b>${m.discord_id === myId ? " <small>(toi)</small>" : ""}</span></td><td><code>${esc(m.discord_id)}</code></td>
-    <td>${t ? `<select data-poste="${esc(m.discord_id)}" aria-label="Poste de ${esc(m.nom)}">${POSTES.filter(([k]) => posteOk(k) || m.poste === k).map(([k, l]) => `<option value="${k}" ${m.poste === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` : esc(posteLabel(m.poste))}</td>
-    <td><div class="fx">${t ? champsPoste(m.poste, m, m.discord_id) : esc(titre(m))}</div></td>
+    <td><span class="mrow">${avatarHTML(m.avatar, m.nom, "av sm")}${t ? `<input type="text" class="fx-nom" data-id="${esc(m.id)}" value="${esc(m.nom)}" maxlength="40" aria-label="Matricule de ${esc(m.nom)}">` : `<b>${esc(m.nom)}</b>`}${m.discord_id === myId ? " <small>(toi)</small>" : ""}</span></td><td><code>${esc(m.discord_id)}</code></td>
+    <td>${t ? `<select data-poste="${esc(m.id)}" aria-label="Poste de ${esc(m.nom)}">${POSTES.filter(([k]) => posteOk(k) || m.poste === k).map(([k, l]) => `<option value="${k}" ${m.poste === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` : esc(posteLabel(m.poste))}</td>
+    <td><div class="fx">${t ? champsPoste(m.poste, m, m.id) : esc(titre(m))}</div></td>
     <td>${isSA() && m.discord_id !== myId ? `<label class="chk"><input type="checkbox" data-adm="${esc(m.discord_id)}" ${m.admin ? "checked" : ""}> Admin</label>` : (m.admin ? "Oui" : "")}</td>
-    <td>${t ? `<button class="btn ghost sm" type="button" data-rm="${esc(m.discord_id)}">Retirer</button>` : ""}</td></tr>`; }).join("")}</tbody>`;
+    <td>${t ? `<button class="btn ghost sm" type="button" data-rm="${esc(m.id)}">Retirer</button>` : ""}</td></tr>`; }).join("")}</tbody>`;
 }
 // valeurs par défaut quand on change de poste
-const defauts = k => { const g = grp(k); return { rang: g?.rangs ? g.rangs[g.rangs.length - 1][1] : (g?.libre || ""), unite: g?.unite ? (isCol() && !isA() ? prof.unite : UNITES[0][0]) : "" }; };
+const defauts = k => { const g = grp(k); return { rang: g?.rangs ? g.rangs[g.rangs.length - 1][1] : (g?.libre || ""), unite: g?.unite ? (isCol() && !isA() ? colUnites()[0] : UNITES[0][0]) : "" }; };
+$("tId").addEventListener("input", () => { const n = M.filter(x => x.discord_id === $("tId").value.trim());
+  $("teamMsg").textContent = n.length ? `Cette personne a déjà ${n.length > 1 ? "des postes" : "un poste"} (${n.map(x => x.nom + " : " + titre(x)).join(", ")}). Donne-lui un matricule propre à ce nouveau poste.` : ""; });
 $("tPoste").onchange = () => { $("tChamps").innerHTML = champsPoste($("tPoste").value, defauts($("tPoste").value)); };
 $("teamForm").onsubmit = async e => { e.preventDefault(); if (!isGest()) return;
   const poste = $("tPoste").value, g = grp(poste), box = $("tChamps");
@@ -337,27 +342,29 @@ $("teamForm").onsubmit = async e => { e.preventDefault(); if (!isGest()) return;
   if (!posteOk(poste) || !rangOk(poste, m.rang) || !uniteOk(m.unite)) { $("teamMsg").textContent = "Tu ne peux pas ajouter quelqu'un à ce poste ou ce grade."; return; }
   if (!/^[0-9]{15,21}$/.test(m.discord_id)) { $("teamMsg").textContent = "L'ID Discord doit contenir uniquement des chiffres (15 à 21)."; return; }
   const { error } = await sb.from("fim_membres").insert(m);
-  if (error) { $("teamMsg").textContent = error.code === "23505" ? "Cet ID Discord est déjà dans l'équipe." : "Ajout impossible (droits insuffisants ?)."; return; }
+  if (error) { $("teamMsg").textContent = error.code === "23505" ? "Cette personne a déjà ce poste dans cette unité. Pour lui donner un autre poste, choisis un poste différent." : "Ajout impossible (droits insuffisants ?)."; return; }
   $("teamMsg").textContent = ""; ["tId","tNom"].forEach(i => $(i).value = "");
   loaders.membres(); log(`a ajouté ${m.nom} (${titre(m)})`);
 };
 $("mTable").addEventListener("change", async e => {
-  const a = e.target.closest("[data-adm]"), s = e.target.closest("[data-poste]"), f = e.target.closest(".fx-rang, .fx-unite");
-  const id = a?.dataset.adm || s?.dataset.poste || f?.dataset.id; if (!id) return; const m = M.find(x => x.discord_id === id);
+  const a = e.target.closest("[data-adm]"), s = e.target.closest("[data-poste]"), f = e.target.closest(".fx-rang, .fx-unite, .fx-nom");
+  const id = a?.dataset.adm || s?.dataset.poste || f?.dataset.id; if (!id) return; const m = a ? M.find(x => x.discord_id === id) : M.find(x => x.id === id);
   let upd, msg;
   if (a && isSA()) { upd = { admin: a.checked }; msg = a.checked ? `a nommé ${m?.nom} admin du site` : `a retiré les droits d'admin à ${m?.nom}`; }
   else if (s && canTouch(m) && posteOk(s.value)) { upd = { poste: s.value, ...defauts(s.value) }; msg = `a passé ${m?.nom} en ${posteLabel(s.value)}`; }
+  else if (f && canTouch(m) && f.classList.contains("fx-nom")) { const v = f.value.trim().slice(0, 40); if (!v) { f.value = m.nom; return; } upd = { nom: v }; msg = `a renommé ${m?.nom} en ${v}`; }
   else if (f && canTouch(m)) { upd = f.classList.contains("fx-rang") ? { rang: f.value.trim().slice(0, 40) } : { unite: f.value }; msg = `a modifié ${m?.nom} : ${f.value}`; }
   else return;
-  const { error } = await sb.from("fim_membres").update(upd).eq("discord_id", id);
+  const { error } = await sb.from("fim_membres").update(upd).eq(a ? "discord_id" : "id", id);
   if (error) banner("Modification impossible."); else log(msg);
   loaders.membres();
 });
 $("mTable").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b) return;
-  const m = M.find(x => x.discord_id === b.dataset.rm); if (!m || !canTouch(m)) return;
-  ask(`Retirer ${m?.nom || "ce membre"} ?`, "Il perdra immédiatement l'accès à l'espace FIM.", async () => {
-    const { error } = await sb.from("fim_membres").delete().eq("discord_id", b.dataset.rm); if (error) throw error;
-    log(`a retiré ${m?.nom || "un membre"} de l'équipe`); loaders.membres(); }, "", "Retirer"); });
+  const m = M.find(x => x.id === b.dataset.rm); if (!m || !canTouch(m)) return;
+  const autres = M.filter(x => x.discord_id === m.discord_id && x.id !== m.id).length;
+  ask(`Retirer ${m?.nom || "ce membre"} de ce poste ?`, autres ? `Il perd le poste « ${titre(m)} » mais garde ses ${autres} autre(s) poste(s).` : "Il perdra immédiatement l'accès à l'espace FIM.", async () => {
+    const { error } = await sb.from("fim_membres").delete().eq("id", m.id); if (error) throw error;
+    log(`a retiré ${m?.nom || "un membre"} du poste ${titre(m)}`); loaders.membres(); }, "", "Retirer"); });
 
 /* ---------- Formulaires ---------- */
 const QTYPES = [["court","Réponse courte"],["long","Paragraphe"],["nombre","Nombre"],["choix","Choix unique"],["cases","Cases à cocher"],["roblox","Pseudo Roblox"],["discord","Pseudo Discord"]];
