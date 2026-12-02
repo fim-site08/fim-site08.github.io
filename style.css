@@ -469,3 +469,4 @@ nav{overflow:visible}
 @media(max-width:600px){.homeinfo li{grid-template-columns:minmax(0,1fr);gap:2px}.cmd-m{left:auto;right:0}nav{overflow-x:visible;flex-wrap:wrap}}
 
 .fx-nom{min-height:36px!important;width:170px!important;padding:6px 10px!important;font-size:14.5px!important;font-weight:600}
+.member>.dlogo{display:none}
